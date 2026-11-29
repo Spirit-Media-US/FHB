@@ -24,7 +24,8 @@ const editions = fs
 	.filter((e) => e.kind === 'language');
 // An edition's lang code -> the community i18n file that holds its native text, where the two differ
 // (twi.json was "ak" until 2026-11-26, now "tw" like the community; same AKCB Bible — pmlanguage 2026-11-12).
-const I18N_ALIAS = { ak: 'tw' };
+// kituba.json carries the roster code "ktu"; the reader + community i18n use "mkw" (roster code/rosterCode).
+const I18N_ALIAS = { ak: 'tw', ktu: 'mkw' };
 const nativeSource = (code) => {
 	const p = path.join(I18N, `${I18N_ALIAS[code] ?? code}.json`);
 	if (!fs.existsSync(p)) return null;
