@@ -3,6 +3,22 @@
 
 pre-commit:
   commands:
+    fixture-identity:
+      # FIXTURE-IDENTITY (builder 2026-11-30): refuse a commit authored or committed by a TEST identity (an email
+      # with no dot in its domain: t@t, x@x, t@x). 2026-11-11..30 a `git config user.email t@t` run inside a LINKED
+      # WORKTREE of this repo wrote the SHARED .git/config, and every seat's commits here were authored by it.
+      # Test: /home/deploy/bin/tests/test_fixture_identity_no_leak.sh
+      run: |
+        for v in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+          e=$(git var "$v" 2>/dev/null | sed -n 's/.*<\([^>]*\)>.*/\1/p')
+          case "$e" in
+            *@*.*) ;;
+            *) echo "BLOCKED: $v is a test/fixture identity <$e> - a fixture's git config leaked into this repo."
+               echo "   See: git config --show-origin --get-all user.email"
+               echo "   Fix: git config --local --unset user.email; git config --local --unset user.name"
+               exit 1 ;;
+          esac
+        done
     edition-metadata:
       # Listing copy on /bibles/* must match the edition's Google Docs metadata sheet —
       # the same source the Ingram listing uses. Hand-written copy once put "the complete
