@@ -121,6 +121,8 @@ type Edition = {
 		title?: string;
 		description?: string /** description is the edition's own language (2jw) */;
 		native?: boolean;
+		/** Audience editions: a <title> written to the edition's real search queries (pmseoaeo 2026-11-30, Kevin item 3). Falls back to name + brand. */
+		pageTitle?: string;
 	};
 };
 
@@ -733,7 +735,7 @@ const metaDescription =
 	ogLang={nativeMeta ? ed.lang : undefined}
 	bookIsbn={ed.isbn || undefined}
 	bookReleaseDate={datePublished}
-	title={fitTitle(isLang ? (ed.seo?.title ?? `${ed.name} | Father's Heart Bible™ (FHB)`) : `${ed.name} | Father's Heart Bible™ (FHB)`)}
+	title={fitTitle(isLang ? (ed.seo?.title ?? `${ed.name} | Father's Heart Bible™ (FHB)`) : (ed.seo?.pageTitle ?? `${ed.name} | Father's Heart Bible™ (FHB)`))}
 	description={metaDescription}
 	image={`https://assets.spiritmediapublishing.com/FHB/og/editions/v3/${ed.slug}-bible-og.jpg`}
 	preloadImageMobile={coverUrl}
