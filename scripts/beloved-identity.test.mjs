@@ -132,7 +132,13 @@ test('first order: the 15% applies to Bibles and books alike (US coupon; abroad 
 	const abroad = await post({ counts: { [BIBLE]: 1, [BI]: 2 }, country: 'DE', email: 'new@buyer.org' });
 	assert.equal(abroad.s['discounts[0][promotion_code]'], undefined, 'abroad: per unit, never a coupon');
 	assert.equal(lines(abroad.s).find((l) => !isBi(l) && !/handling/i.test(l.name)).unit, unitAfter(BIBLE_LIST, 15));
-	assert.equal(lines(abroad.s).find(isBi).unit, unitAfter(999, 15), 'book 15% off per unit');
+	// NEVER ABOVE LIST (SMP master e07b389, synced c484f53c; Kevin L803 accuracy): to DE the 15% book is $8.49 + $7.99
+	// handling = $16.48, list is $9.99 + $5.99 = $15.98, so the line is charged at list. The Bible still gets its 15%.
+	assert.equal(lines(abroad.s).find(isBi).unit, 999, 'DE: 15% would cost more after handling -> list price');
+	// Where the 15% does save (CA: $8.49 + $5.99 = $14.48 < $9.99 + $4.99 = $14.98) the book gets it per unit.
+	const ca = await post({ counts: { [BIBLE]: 1, [BI]: 2 }, country: 'CA', email: 'new@buyer.org' });
+	assert.equal(ca.s['discounts[0][promotion_code]'], undefined, 'abroad: per unit, never a coupon');
+	assert.equal(lines(ca.s).find(isBi).unit, unitAfter(999, 15), 'CA: book 15% off per unit');
 });
 
 test('empty and bad carts still refused', async () => {
