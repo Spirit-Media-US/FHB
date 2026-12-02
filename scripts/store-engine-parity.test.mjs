@@ -121,6 +121,14 @@ test('store engine parity: the golden covers a session, a refusal and every rule
 	assert.ok(has('bible-us-first-order', 'promotion_code%5D=promo_1'), 'US first-order coupon');
 	assert.ok(has('mixed-us-first-order', 'book_'), 'book sale metadata');
 	assert.equal(want['far-band-bulk-refused'].json.error, 'bulk_quote_required');
-	assert.ok(has('intl-gb-mixed-handling', 'txcd_92010001'), 'handling line');
+	assert.ok(has('intl-gb-mixed-handling', 'txcd_92010001'), 'shipping options = Shipping');
+	// STRIPE TAX CODES (Kevin 2026-12-02 "1 impliment 1-5 above"; golden updated 2026-12-02 for line-item tax codes ONLY —
+	// mapping txcd_35010410/35010000 back to txcd_99999999 and line-item txcd_92010004 back to 92010001 gives the old golden):
+	// Bible lines = Bibles, book lines = Books, the per-copy handling line = Handling Charge.
+	assert.ok(has('bible-us-volume', 'tax_code%5D=txcd_35010410'), 'Bible line = Bibles');
+	assert.ok(has('book-us', 'tax_code%5D=txcd_35010000'), 'book line = Books');
+	assert.ok(has('book-abroad', 'tax_code%5D=txcd_92010004'), 'handling line = Handling Charge');
+	for (const id of Object.keys(want))
+		assert.ok(!(want[id].body ?? '').includes('txcd_99999999'), `${id}: no General Tangible Goods`);
 	assert.equal(want.empty.json.error, 'empty');
 });
