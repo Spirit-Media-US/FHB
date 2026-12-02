@@ -121,6 +121,8 @@ type Edition = {
 		title?: string;
 		description?: string /** description is the edition's own language (2jw) */;
 		native?: boolean;
+		/** Audience editions: a <title> written to the edition's real search queries (pmseoaeo 2026-11-30, Kevin item 3). Falls back to name + brand. */
+		pageTitle?: string;
 	};
 };
 
@@ -177,7 +179,7 @@ const langCode = isLang ? (ed.coverImage ?? '').replace(/^lang-/, '') : '';
 const hasCover = !isLang || hasLangCard(langCode);
 const coverUrl = hasCover
 	? cardUrl(ed.coverImage ?? `dvc-${ed.slug}`, 1200)
-	: 'https://assets.spiritmediapublishing.com/FHB/share/v5/fhb-og-family.jpg';
+	: 'https://assets.spiritmediapublishing.com/FHB/share/v6/fhb-og-family.jpg';
 const coverAlt = ed.name.startsWith('Father')
 	? `${ed.name} in Divine Voice™ Color`
 	: `${ed.name} — Father's Heart Bible (FHB) in Divine Voice™ Color`;
@@ -211,9 +213,11 @@ const langEd = isLang ? orderableLanguages.find((l) => langSlug(l) === ed.slug) 
 // Chapters of THIS language to read free (full-site audit M6): the page passes its
 // trust to the language's own chapters, and their native book names make each edition
 // page its own text rather than a 53%-shared template (M8). Generated, live-guarded.
+// Kituba's edition record carries ISO ktu; the reader (and its canon) is keyed mkw.
+const READER_CODE: Record<string, string> = { ktu: 'mkw' };
 const entryLinks: { href: string; label: string }[] = isLang
 	? ((readerEntry.languages as Record<string, { href: string; label: string }[]>)[
-			(ed.lang ?? '').toLowerCase()
+			READER_CODE[(ed.lang ?? '').toLowerCase()] ?? (ed.lang ?? '').toLowerCase()
 		] ?? [])
 	: [];
 const orderIds = langEd
@@ -497,6 +501,93 @@ if (pillars.length) {
 	frontMatterParts.splice(p.index, 0, [p.name, p.what.replace('{suffix}', pillarSuffix)]);
 }
 
+// 3m0 (pmseoaeo 2026-11-30, Kevin L1138 plan work): each language page carries ITS OWN scripture — three featured
+// verses and the opening verse of each of its reader-entry chapters, read at build time from THAT language's own
+// canon (community/src/content/bible-<code>/<book>/<ch>.json, the file /read serves). Text is shown exactly as
+// stored (never edited, never another translation); links go to our /read. No canon file = that verse is skipped.
+const LANG_CANON_ROOT = '/srv/sites/community/src/content';
+function langVerse(
+	code: string,
+	book: string,
+	ch: number,
+	verse: number,
+	to = verse,
+): string | null {
+	const file = path.join(
+		LANG_CANON_ROOT,
+		`bible-${code}`,
+		book,
+		`${String(ch).padStart(3, '0')}.json`,
+	);
+	if (!fs.existsSync(file)) return null;
+	type Doc = { book?: string; chapter?: number; verses?: { verse: number; text?: unknown }[] };
+	let doc: Doc;
+	try {
+		doc = JSON.parse(fs.readFileSync(file, 'utf8')) as Doc;
+	} catch {
+		return null;
+	}
+	// REFERENCE == SOURCE (quote-audit 17:47Z): the file must be the exact book + chapter asked for, and every
+	// verse taken must carry exactly the verse number it is labelled with, in order. Anything else FAILS THE BUILD.
+	if (
+		String(doc.book ?? '')
+			.toLowerCase()
+			.replace(/\s+/g, '-') !== book ||
+		doc.chapter !== ch
+	)
+		throw new Error(
+			`/bibles/${ed.slug}-bible/: ${file} is ${doc.book} ${doc.chapter}, expected ${book} ${ch}`,
+		);
+	const vs = (doc.verses ?? []).filter(
+		(x) => x.verse >= verse && x.verse <= to && typeof x.text === 'string' && x.text.trim(),
+	);
+	vs.forEach((x, n) => {
+		if (x.verse !== verse + n)
+			throw new Error(
+				`/bibles/${ed.slug}-bible/: ${book} ${ch}: expected verse ${verse + n}, canon has ${x.verse}`,
+			);
+	});
+	return vs.length ? vs.map((x) => String(x.text).trim()).join(' ') : null;
+}
+/** How many opening verses of each reader-entry chapter the page quotes. */
+const OPENER_VERSES = 6;
+const FEATURED_VERSES: [string, number, number][] = [
+	['psalms', 23, 1],
+	['john', 3, 16],
+	['romans', 8, 15],
+];
+type LangVerse = { label: string; href: string; text: string };
+const readerLang = isLang
+	? (READER_CODE[(ed.lang ?? '').toLowerCase()] ?? (ed.lang ?? '').toLowerCase())
+	: '';
+const featuredVerses: LangVerse[] = [];
+const chapterOpeners: LangVerse[] = [];
+if (isLang) {
+	const entryByRef = new Map(
+		(
+			readerEntry.languages as Record<
+				string,
+				{ href: string; label: string; book: string; ch: number }[]
+			>
+		)[readerLang]?.map((e) => [`${e.book}/${e.ch}`, e] as const) ?? [],
+	);
+	for (const [book, ch, vs] of FEATURED_VERSES) {
+		const e = entryByRef.get(`${book}/${ch}`);
+		const text = e ? langVerse(readerLang, book, ch, vs) : null;
+		if (e && text)
+			featuredVerses.push({ label: `${e.label}:${vs}`, href: `${e.href}#v${vs}`, text });
+	}
+	for (const e of entryByRef.values()) {
+		const text = langVerse(readerLang, e.book, e.ch, 1, OPENER_VERSES);
+		if (text)
+			chapterOpeners.push({ label: `${e.label}:1–${OPENER_VERSES}`, href: `${e.href}#v1`, text });
+	}
+}
+const langEndonym = isLang
+	? ((readerLanguages.languages as { code: string; endonym?: string }[]).find(
+			(l) => l.code === readerLang,
+		)?.endonym ?? ed.name)
+	: '';
 const url = `${SITE}/bibles/${ed.slug}-bible/`;
 // Visible Bible.com link (Kevin 2026-11-08): only when this language has a line in youversion-versions.json.
 const yvUrl = ed.lang ? (youversion.versions as Record<string, string>)[ed.lang] : undefined;
@@ -733,7 +824,7 @@ const metaDescription =
 	ogLang={nativeMeta ? ed.lang : undefined}
 	bookIsbn={ed.isbn || undefined}
 	bookReleaseDate={datePublished}
-	title={fitTitle(isLang ? (ed.seo?.title ?? `${ed.name} | Father's Heart Bible™ (FHB)`) : `${ed.name} | Father's Heart Bible™ (FHB)`)}
+	title={fitTitle(isLang ? (ed.seo?.title ?? `${ed.name} | Father's Heart Bible™ (FHB)`) : (ed.seo?.pageTitle ?? `${ed.name} | Father's Heart Bible™ (FHB)`))}
 	description={metaDescription}
 	image={`https://assets.spiritmediapublishing.com/FHB/og/editions/v3/${ed.slug}-bible-og.jpg`}
 	preloadImageMobile={coverUrl}
@@ -832,6 +923,32 @@ const metaDescription =
 				<p style="font-family: var(--font-body); color: var(--color-muted); font-size: 1rem; line-height: 1.65; margin: 1.5rem 0 0;">{ed.hook.note}</p>
 			</div>
 		</Section>
+		{isLang && featuredVerses.length > 0 && (
+			<Section variant="soft">
+				<div class="max-w-3xl mx-auto" lang={ed.lang} dir={ed.dir}>
+					<h2 style="font-family: var(--font-headline); color: var(--color-ink); font-size: 1.8rem; font-weight: 600; margin: 0 0 0.4rem;">{langEndonym}</h2>
+					<p lang="en" dir="ltr" style="font-family: var(--font-body); color: var(--color-muted); font-size: 1rem; line-height: 1.65; margin: 0 0 1.2rem;">{`Three verses as they read in the ${ed.english} Father’s Heart Bible, each linked to the chapter you can read free online.`}</p>
+					<dl style="margin: 0 0 2rem;">
+						{featuredVerses.map((v) => (
+							<div style="margin: 0 0 1.2rem;">
+								<dt style="font-family: var(--font-sans); font-size: 0.8rem; font-weight: 700; margin: 0 0 0.25rem;"><a href={v.href} style="color: var(--color-brand); text-decoration: none;">{v.label}</a></dt>
+								<dd style="font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.8; color: var(--color-ink); margin: 0;">{v.text}</dd>
+							</div>
+						))}
+					</dl>
+					{chapterOpeners.length > 0 && (
+						<Fragment>
+							<h3 lang="en" dir="ltr" style="font-family: var(--font-headline); color: var(--color-ink); font-size: 1.2rem; font-weight: 600; margin: 0 0 0.8rem;">{`Where to begin reading in ${ed.english}`}</h3>
+							<ul style="list-style: none; padding: 0; margin: 0;">
+								{chapterOpeners.map((v) => (
+									<li style="margin: 0 0 0.7rem; font-family: var(--font-body); font-size: 1rem; line-height: 1.7; color: var(--color-ink);"><span aria-hidden="true">▸ </span><a href={v.href} style="color: var(--color-brand); font-weight: 600; text-decoration: none;">{v.label}</a>{' '}<span data-ref={v.href}>{v.text}</span></li>
+								))}
+							</ul>
+						</Fragment>
+					)}
+				</div>
+			</Section>
+		)}
 		<!-- In brief, and the searches this edition is for -->
 		<Section variant="light">
 			<div class="max-w-3xl mx-auto">
