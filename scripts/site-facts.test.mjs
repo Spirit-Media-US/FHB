@@ -140,7 +140,13 @@ function scanLanguageCounts(texts) {
 // Published copy only: code comments are history, not claims (language-editions.ts keeps dated notes).
 const stripComments = (t) =>
 	t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|[^:"'\w])\/\/[^\n]*/g, '$1');
-const texts = files.map((f) => [rel(f), stripComments(fs.readFileSync(f, 'utf8'))]);
+// Dated readership statements: a month's measured audience ("read ... in 78 languages" in November 2026), not a
+// count of our editions. Kevin-final exact text (deploy #1 2026-12-02 20:08Z); only this exact sentence is exempt.
+const DATED_STATEMENTS = [
+	"ANNOUNCEMENT: In November 2026, 80,000+ readers in 198 countries read 900,000+ chapters of the Father's Heart Bible in 78 languages.",
+];
+const stripDated = (t) => DATED_STATEMENTS.reduce((acc, s) => acc.split(s).join(''), t);
+const texts = files.map((f) => [rel(f), stripDated(stripComments(fs.readFileSync(f, 'utf8')))]);
 
 test('every typed language count in src/ equals its own source (print / online / roster)', () => {
 	const bad = scanLanguageCounts(texts);
