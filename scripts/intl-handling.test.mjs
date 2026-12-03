@@ -54,7 +54,8 @@ test('fee per copy by country, discounted first order (HC $84.99, PB $67.99): th
 	const want = {
 		GB: [0, 0], AU: [0, 0], CA: [0, 0], ES: [0, 6.99], DE: [2.99, 9.99], MX: [1.99, 8.99],
 		// PH is the Buyandship FORWARDER route since 2026-12-03 (Kevin ~21:15Z, SMP a1201ee): a Bible takes NO fee there
-		// (the route's own floor + $30 credit, pinned in SMP store-checkout); IN keeps the old direct far-band row
+		// (the route's own floor, NO credit since Kevin 2026-12-03 "PH is not", pinned in SMP store-checkout); IN keeps the
+		// old direct far-band row
 		IN: [2.99, 8.99], NG: [2.99, 8.99], PH: [0, 0], AE: [2.99, 8.99],
 		// not in the PM's list: computed by the same rule
 		FR: [2.99, 9.99], IT: [2.99, 9.99], IE: [2.99, 9.99], NL: [2.99, 9.99], NO: [0, 5.99], CH: [0, 5.99],
@@ -87,7 +88,8 @@ test('fee is exactly .99, is the SMALLEST that holds the floor, and scales per c
 
 test('floors met for HC and PB, WITH the 15% and WITHOUT it (repeat buyer), every live country', () => {
 	// A forwarder-route country (Ukraine / Nova Poshta, Kevin 2026-11-25) is not on this rule: its Bibles take NO 15%, NO
-	// handling fee, and net >= the route's own floor AFTER the $30 credit (SMP 66fcea0; its store-checkout tests pin it).
+	// handling fee, and net >= the route's own floor AFTER the route's credit if any (UA $30; PH none since 2026-12-03)
+	// (SMP 66fcea0 + 010afba; its store-checkout tests pin it).
 	for (const c of LIVE_COUNTRIES.filter((x) => x.forwarder))
 		for (const [slug, list] of [[HC, 9999], [PB, 7999]]) {
 			assert.equal(handlingFeeCents(slug, list, c), 0, `${c.code} ${slug}: no fee on the forwarder route`);
@@ -475,7 +477,9 @@ test('dist + jsdom: PH/UA forwarder ship-to never renders "Free standard shippin
 	try { ({ JSDOM } = await import('jsdom')); ({ build } = await import('esbuild')); } catch { return t.skip('jsdom/esbuild not installed'); }
 	const out = await build({ entryPoints: ['src/scripts/order-form.ts'], bundle: true, write: false, format: 'iife', platform: 'browser' });
 	const VIA = { PH: "Shipped through Buyandship to the receiver's US address", UA: "Shipped through Nova Poshta to the receiver's US address" };
-	const NAME = { PH: 'Buyandship delivery credit', UA: 'Nova Poshta delivery credit' };
+	// the server's answers: UA with its $30 credit; PH with NONE (cents 0, empty label + name: Kevin 2026-12-03 "PH is not")
+	const NAME = { PH: '', UA: 'Nova Poshta delivery credit' };
+	const CENTS = { PH: 0, UA: 3000 };
 	const FREE = /free (standard )?shipping/i;
 	const pages = ['dist/print/order/index.html', ...(DIST_PAGE ? [DIST_PAGE] : [])];
 	for (const page of pages) {
@@ -486,7 +490,7 @@ test('dist + jsdom: PH/UA forwarder ship-to never renders "Free standard shippin
 		w.fetch = async (u, init) => {
 			const b = JSON.parse(init.body);
 			if (b.shipToCredit)
-				return { json: async () => ({ credit: VIA[b.country] ? { country: b.country, cents: 3000, label: `${NAME[b.country]}: -$30.00 (x)`, notice: 'n', via: VIA[b.country], name: NAME[b.country], eligible: b.skus } : null }) };
+				return { json: async () => ({ credit: VIA[b.country] ? { country: b.country, cents: CENTS[b.country], label: CENTS[b.country] ? `${NAME[b.country]}: -$30.00 (x)` : '', notice: 'n', via: VIA[b.country], name: NAME[b.country], eligible: b.skus } : null }) };
 			return { json: async () => ({ status: 'first' }) };
 		};
 		w.eval(out.outputFiles[0].text);
@@ -502,7 +506,14 @@ test('dist + jsdom: PH/UA forwarder ship-to never renders "Free standard shippin
 		for (const code of ['PH', 'UA']) {
 			await pick(code);
 			assert.doesNotMatch(near(), FREE, `${page} ${code}: no "free standard shipping" near the box`);
-			assert.match(d.querySelector('[data-ship-note]').textContent, new RegExp(`^${VIA[code]} · ${NAME[code]} -\\$30\\.00 · `), `${page} ${code}: the note says the route + credit`);
+			if (code === 'UA')
+				assert.match(d.querySelector('[data-ship-note]').textContent, new RegExp(`^${VIA[code]} · ${NAME[code]} -\\$30\\.00 · `), `${page} ${code}: the note says the route + credit`);
+			else {
+				// PH: the route, no credit anywhere in the box, and the summary's credit row stays hidden
+				assert.match(d.querySelector('[data-ship-note]').textContent, new RegExp(`^${VIA[code]} · `), `${page} ${code}: the note says the route`);
+				assert.doesNotMatch(near(), /credit/i, `${page} ${code}: no credit near the box`);
+				for (const cr of d.querySelectorAll('[data-sum-credit]')) assert.equal(cr.hidden, true, `${page} ${code}: credit row hidden`);
+			}
 			for (const n of d.querySelectorAll('[data-expedited-note]')) assert.equal(n.hidden, true, `${page} ${code}: no Expedited note`);
 			for (const f of d.querySelectorAll('[data-fee-sku]'))
 				if (shown(f)) assert.doesNotMatch(f.textContent, /international handling/i, `${page} ${code}: no row handling fee on a Bible`);

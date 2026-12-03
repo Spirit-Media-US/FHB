@@ -70,7 +70,7 @@ interface ShipCredit {
 	/** forwarder route (deploy-1 2026-12-03 19:28Z): replaces "Free standard shipping", e.g. "Shipped through Buyandship
 	 *  to the receiver's US address" */
 	via?: string;
-	/** the credit's short name, e.g. "Buyandship delivery credit" */
+	/** the credit's short name, e.g. "Nova Poshta delivery credit"; '' with cents 0 on a route with no credit (PH) */
 	name?: string;
 	eligible: string[];
 }
