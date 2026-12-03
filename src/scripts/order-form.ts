@@ -65,6 +65,8 @@ interface ShipCredit {
 	country: string;
 	cents: number;
 	label: string;
+	/** forwarder country (Kevin 2026-12-03): "You will need the receiver's <forwarder> US address ... to continue" */
+	notice?: string;
 	eligible: string[];
 }
 
@@ -333,6 +335,12 @@ function init(root: HTMLElement) {
 		const total = base + h.total - creditCents;
 		for (const d of qa('[data-sum-credit]')) d.hidden = creditCents <= 0;
 		set('[data-sum-credit-label]', cr ? cr.label : '');
+		// the forwarder notice belongs to the ship-to country itself (before checkout, whatever the cart holds)
+		const fwdText = credit && credit.country === code ? (credit.notice ?? '') : '';
+		for (const d of qa('[data-fwd-notice]')) {
+			d.textContent = fwdText;
+			d.hidden = !fwdText;
+		}
 		// The edition box sizes each row's fee on the discount the total actually applies (audit 11-14: at 10+ copies
 		// the row said the first-order fee while the summary charged the volume-tier fee); the catalog keeps 15%.
 		paintFees(q('[data-pick]') ? appliedPct : FIRST_ORDER_PCT);
