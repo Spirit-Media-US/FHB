@@ -401,6 +401,12 @@ function init(root: HTMLElement) {
 		}
 		// a forwarder route has no expedited option (Stripe gets none), so its note goes too
 		for (const n of qa('[data-expedited-note]')) n.hidden = !row || Boolean(fwdNow);
+		// the catalog's ships-to paragraph ("Free standard shipping worldwide from print sites ...", ShipsDisclosure, both
+		// copies) is COUNTRY-AWARE: it steps aside while a forwarder country is the ship-to (the box names the route there)
+		// and returns for every other country, so no language table needs a new sentence. Inline display, because the
+		// component's own media rules would override [hidden].
+		for (const el of qa('[data-ships-line], [data-ships-details]'))
+			el.style.display = fwdNow ? 'none' : '';
 		// Far-band countries get no volume tiers (they are quoted): the bulk choice says so instead of "Save up to".
 		for (const el of qa<HTMLElement>('[data-acc-volume]')) {
 			el.dataset.orig ??= el.textContent ?? '';

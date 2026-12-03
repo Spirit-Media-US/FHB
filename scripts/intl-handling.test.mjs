@@ -507,9 +507,16 @@ test('dist + jsdom: PH/UA forwarder ship-to never renders "Free standard shippin
 			for (const f of d.querySelectorAll('[data-fee-sku]'))
 				if (shown(f)) assert.doesNotMatch(f.textContent, /international handling/i, `${page} ${code}: no row handling fee on a Bible`);
 			for (const el of d.querySelectorAll('[data-acc-ship], [data-ship-offer]')) assert.match(el.textContent, new RegExp(`^${VIA[code]}`), `${page} ${code}: choice/offer say the route`);
+			// the catalog's ships-to paragraph ("Free standard shipping worldwide ...") steps aside on the route
+			for (const el of d.querySelectorAll('[data-ships-line], [data-ships-details]')) assert.equal(el.style.display, 'none', `${page} ${code}: ships-to paragraph hidden`);
 		}
 		await pick('US');
 		assert.match(d.querySelector('[data-ship-note]').textContent, /^Free standard shipping · /, `${page} US: unchanged`);
+		for (const el of d.querySelectorAll('[data-ships-line], [data-ships-details]')) {
+			assert.equal(el.style.display, '', `${page} US: ships-to paragraph back`);
+			assert.match(el.textContent, /Free standard shipping worldwide/, `${page} US: its own words`);
+		}
+		if (page.includes('print/order')) assert.ok(d.querySelector('[data-ships-line]'), 'the catalog carries the ships-to paragraph');
 		assert.doesNotMatch(near(), /Buyandship|Nova Poshta/, `${page} US: no route words`);
 		await pick('DE');
 		assert.match(d.querySelector('[data-ship-note]').textContent, /^Free standard shipping · /, `${page} DE: unchanged`);
