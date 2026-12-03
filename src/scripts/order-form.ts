@@ -388,10 +388,19 @@ function init(root: HTMLElement) {
 						.join(' · ')
 				: t(el.dataset.t ?? 's.shipFree');
 		}
-		for (const el of qa<HTMLElement>('[data-acc-ship]')) {
+		// the shipping choice, the sentence inside it, and the offer line above the box (outside [data-order], beside it):
+		// on a forwarder ship-to they say the route (no "free standard shipping", and no first-order 15% there either)
+		const offerEls = [
+			...(root.parentElement?.querySelectorAll<HTMLElement>('[data-ship-offer]') ?? []),
+		];
+		for (const el of [...qa<HTMLElement>('[data-acc-ship]'), ...offerEls]) {
 			el.dataset.orig ??= el.textContent ?? '';
-			el.textContent = fwdNow ? (fwdNow.via ?? '') : el.dataset.orig;
+			el.textContent = fwdNow
+				? `${fwdNow.via ?? ''}${el.hasAttribute('data-ship-stop') ? '.' : ''}`
+				: el.dataset.orig;
 		}
+		// a forwarder route has no expedited option (Stripe gets none), so its note goes too
+		for (const n of qa('[data-expedited-note]')) n.hidden = !row || Boolean(fwdNow);
 		// Far-band countries get no volume tiers (they are quoted): the bulk choice says so instead of "Save up to".
 		for (const el of qa<HTMLElement>('[data-acc-volume]')) {
 			el.dataset.orig ??= el.textContent ?? '';

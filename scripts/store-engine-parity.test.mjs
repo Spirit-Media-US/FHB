@@ -25,8 +25,10 @@ export const CARTS = [
 		country: 'US',
 		returnPath: '/books/who-am-i/',
 	},
-	{ id: 'far-band-first-order', counts: { 'moms-hb': 3 }, email: 'new@y.co', country: 'PH' },
-	{ id: 'far-band-bulk-refused', counts: { 'moms-hb': 10 }, email: 'new@y.co', country: 'PH' },
+	// IN, not PH: PH is the Buyandship forwarder route since 2026-12-03 (Kevin ~21:15Z, SMP a1201ee); IN is the same direct
+	// far-band row PH had (landed, fee, delivery estimates, expedited price identical), so the golden only renames the country
+	{ id: 'far-band-first-order', counts: { 'moms-hb': 3 }, email: 'new@y.co', country: 'IN' },
+	{ id: 'far-band-bulk-refused', counts: { 'moms-hb': 10 }, email: 'new@y.co', country: 'IN' },
 	{
 		id: 'intl-gb-mixed-handling',
 		counts: { 'moms-hb': 2, 'moms-pb': 3 },
