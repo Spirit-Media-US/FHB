@@ -67,6 +67,11 @@ interface ShipCredit {
 	label: string;
 	/** forwarder country (Kevin 2026-12-03): "You will need the receiver's <forwarder> US address ... to continue" */
 	notice?: string;
+	/** forwarder route (deploy-1 2026-12-03 19:28Z): replaces "Free standard shipping", e.g. "Shipped through Buyandship
+	 *  to the receiver's US address" */
+	via?: string;
+	/** the credit's short name, e.g. "Buyandship delivery credit" */
+	name?: string;
 	eligible: string[];
 }
 
@@ -368,6 +373,25 @@ function init(root: HTMLElement) {
 					: `${t('p.firstOrder')}: −${money(firstSave)}`;
 		}
 		for (const el of qa('[data-ship-note]')) el.hidden = quoting;
+		// FORWARDER SHIP-TO (deploy-1 2026-12-03 19:28Z): never "Free standard shipping" above a handling fee and a
+		// delivery credit. The server's `via` line says how it ships, with the handling and credit the summary shows;
+		// every other country keeps the page's own words (the route's words come only from the server).
+		const fwdNow = credit && credit.country === code && credit.via ? credit : null;
+		for (const el of qa('[data-ship-note] [data-t^="s.ship"]')) {
+			el.textContent = fwdNow
+				? [
+						fwdNow.via,
+						h.total > 0 && row ? `${feeLabel(S, row.label)} ${money(h.total)}` : '',
+						creditCents > 0 && fwdNow.name ? `${fwdNow.name} -${money(creditCents)}` : '',
+					]
+						.filter(Boolean)
+						.join(' · ')
+				: t(el.dataset.t ?? 's.shipFree');
+		}
+		for (const el of qa<HTMLElement>('[data-acc-ship]')) {
+			el.dataset.orig ??= el.textContent ?? '';
+			el.textContent = fwdNow ? (fwdNow.via ?? '') : el.dataset.orig;
+		}
 		// Far-band countries get no volume tiers (they are quoted): the bulk choice says so instead of "Save up to".
 		for (const el of qa<HTMLElement>('[data-acc-volume]')) {
 			el.dataset.orig ??= el.textContent ?? '';
