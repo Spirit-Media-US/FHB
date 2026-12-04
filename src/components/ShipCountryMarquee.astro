@@ -17,7 +17,7 @@ interface Props {
 }
 const { offerLine, names, label } = Astro.props;
 ---
-{offerLine && <p class="eo-offer">{offerLine}</p>}
+{offerLine && <p class="eo-offer" data-ship-offer>{offerLine}</p>}
 <div class="eo-marquee" role="region" aria-label={label}>
 	<p class="eo-sr">{names.join(', ')}</p>
 	<div class="eo-marquee__track" aria-hidden="true" data-nosnippet style={`--eo-marquee-dur: ${names.length * 2}s;`}>

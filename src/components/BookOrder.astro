@@ -62,7 +62,7 @@ const feeTable = (JSON.parse(feeCfg).fee ?? {}) as Record<string, Record<string,
 const anyFee = Object.values(feeTable).some((row) => Object.values(row).some((c) => c > 0));
 const firstUnit = (c: number) => Math.round((c * (100 - firstOrderPct)) / 100);
 ---
-<p class="bo-offer">{offerLine}</p>
+<p class="bo-offer" data-ship-offer={slug}>{offerLine}</p>
 <div class="bo-marquee" role="region" aria-label={shipLine}>
 	<p class="bo-sr">{names.join(', ')}</p>
 	{n > 1 ? (
@@ -82,9 +82,9 @@ const firstUnit = (c: number) => Math.round((c * (100 - firstOrderPct)) / 100);
 <form id="order" class="bo-wrap" data-box data-slug={slug} data-status="live" data-fees={feeCfg} data-first={firstOrder ? firstOrderPct : 0} data-ebook={ebook?.sku}>
 	<div class="bo-acc">
 		<details class="bo-acc__item">
-			<summary data-choice>{shipLine}</summary>
+			<summary data-choice data-ship-choice>{shipLine}</summary>
 			<div class="bo-acc__body">
-				<p>{shipLine}.</p>
+				<p data-ship-choice data-ship-stop>{shipLine}.</p>
 				<ul class="bo-bubbles" aria-label={shipLine}>
 					{names.map((x) => <li class="bo-bubble">{x}</li>)}
 				</ul>
@@ -275,7 +275,14 @@ const firstUnit = (c: number) => Math.round((c * (100 - firstOrderPct)) / 100);
 			(i.closest('.bo-row')?.querySelector('.bo-row__binding')?.textContent ?? i.name).trim();
 		// SHIP-TO CREDIT (Kevin 2026-11-26 L3025): asked of the store when the ship-to changes; null for every country but
 		// a forwarder country, so this page never carries the credit's text. The server applies it again at checkout.
-		let credit: { country: string; cents: number; label: string; eligible: string[] } | null = null;
+		let credit: {
+			country: string;
+			cents: number;
+			label: string;
+			via?: string;
+			name?: string;
+			eligible: string[];
+		} | null = null;
 		let creditAsk = 0;
 		const askCredit = async () => {
 			const id = ++creditAsk;
@@ -332,7 +339,34 @@ const firstUnit = (c: number) => Math.round((c * (100 - firstOrderPct)) / 100);
 			const ship = form.querySelector<HTMLElement>('[data-ship]');
 			if (ship) ship.hidden = eb;
 			const note = form.querySelector<HTMLElement>('[data-note]');
-			if (note && ebookIn) note.textContent = (eb ? note.dataset.ebookNote : note.dataset.printNote) ?? '';
+			// FORWARDER SHIP-TO (deploy-1 2026-12-03 19:28Z): never "Free standard shipping" beside a handling fee and a
+			// delivery credit. The server's `via` line says how it ships, with the handling and credit the summary shows;
+			// every other country keeps the page's own note. The route's words come only from the server.
+			const fwdNow = !eb && credit && credit.country === sel.value && credit.via ? credit : null;
+			if (note && note.dataset.printNote) {
+				const tax = note.dataset.printNote.split(' · ').pop() ?? '';
+				note.textContent = eb
+					? (note.dataset.ebookNote ?? '')
+					: fwdNow
+						? [
+								fwdNow.via,
+								fees > 0 ? `Shipping & handling ${cents(fees)}` : '',
+								creditOff > 0 && fwdNow.name ? `${fwdNow.name} -${cents(creditOff)}` : '',
+								tax,
+							]
+								.filter(Boolean)
+								.join(' · ')
+						: note.dataset.printNote;
+			}
+			// (+ the sentence inside the opened choice, and the offer line above the box: no "free standard shipping" near the
+			// box on a forwarder ship-to; that route has no first-order 15% either, so the offer line says the route alone)
+			const offerEls = document.querySelectorAll<HTMLElement>(`[data-ship-offer="${form.dataset.slug ?? ''}"]`);
+			for (const s of [...form.querySelectorAll<HTMLElement>('[data-ship-choice]'), ...offerEls]) {
+				s.dataset.orig ??= s.textContent ?? '';
+				s.textContent = fwdNow
+					? `${fwdNow.via ?? ''}${s.hasAttribute('data-ship-stop') ? '.' : ''}`
+					: s.dataset.orig;
+			}
 			const seller = form.querySelector<HTMLElement>('[data-seller]');
 			if (seller && ebookIn) seller.textContent = (eb ? seller.dataset.ebookSeller : seller.dataset.printSeller) ?? '';
 			const save = form.querySelector<HTMLElement>('[data-first-save]');
