@@ -1,0 +1,68 @@
+---
+// /global-partners/ — "Our Global Partners" logo wall (Kevin 2026-12-05 23:25Z, moved to its own page 23:55Z "1B 2A 3 own site").
+// Data: src/data/global-partners.json. A partner shows only with show=true AND evidence that it accepted a licence
+// (pmpublish measured list, jobs/seat-status/pmpublish-partners-accepted-20261205.md). Each logo is the partner's
+// official mark on R2 (FHB/partners/, never git), unaltered, and links to the partner's OWN site.
+import Section from '../components/Section.astro';
+import data from '../data/global-partners.json';
+import Layout from '../layouts/Layout.astro';
+import { fitDescription, fitTitle } from '../lib/seoFit';
+
+type Partner = {
+	name: string;
+	url: string;
+	logo: string;
+	w: number;
+	h: number;
+	show: boolean;
+	evidence: string;
+	bg?: string;
+};
+const partners = (data.partners as Partner[]).filter(
+	(p) => p.show && p.evidence && p.logo && p.url,
+);
+---
+
+<Layout
+  title={fitTitle("Our Global Partners | FHB — Father's Heart Bible™")}
+  description={fitDescription("The Bible societies and organizations that carry Father's Heart Bible™ to readers around the world, including the Digital Bible Library and YouVersion.")}
+  jsonLd={{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://fathersheartbible.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Our Global Partners", "item": "https://fathersheartbible.com/global-partners/" }
+    ]
+  }}
+>
+  <main id="main-content" style="margin-top: 80px;">
+    <Section variant="light">
+      <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl md:text-5xl font-light mb-4 text-center" style="font-family: var(--font-serif); color: var(--color-ink);">Our Global Partners</h1>
+        <p class="text-base mb-10 text-center leading-relaxed" style="color: var(--color-muted); font-family: var(--font-sans);">
+          Father's Heart Bible™ reaches readers through these Bible societies and organizations.
+        </p>
+        <ul class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 items-stretch" role="list">
+          {partners.map((p) => (
+            <li class="flex items-center justify-center p-4 rounded-lg" style={`background: ${p.bg ?? '#fff'}; min-height: 112px; border: 1px solid rgba(0,0,0,0.06);`}>
+              <a href={p.url} rel="noopener" target="_blank" class="block" aria-label={`${p.name} (opens their website)`}>
+                <img
+                  src={p.logo}
+                  alt={p.name}
+                  width={p.w}
+                  height={p.h}
+                  loading={partners.indexOf(p) < 6 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  style={`max-width: 100%; height: auto; max-height: 72px; aspect-ratio: ${p.w} / ${p.h}; object-fit: contain;`}
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="text-sm mt-10 text-center" style="color: var(--color-muted); font-family: var(--font-sans);">
+          Want to carry Father's Heart Bible™? See the <a href="/partners/" class="hover:underline" style="color: var(--color-brand);">partner kit</a>.
+        </p>
+      </div>
+    </Section>
+  </main>
+</Layout>
