@@ -19,8 +19,20 @@ interface Props {
 	portraitAlt?: string;
 	ariaLabel?: string;
 	moreLabel?: string;
+	// Kevin 2026-12-06 ("Links from the SMP, FHB and TBL sites back to kevinandshelly.com", decision 3): one
+	// "Kevin and Shelly's story" line, opt-in so ONLY blog posts + guides show it (never the bulk Bible pages).
+	showStory?: boolean;
 }
-const { author, label, role, bio, portraitAlt, ariaLabel, moreLabel } = Astro.props;
+const {
+	author,
+	label,
+	role,
+	bio,
+	portraitAlt,
+	ariaLabel,
+	moreLabel,
+	showStory = false,
+} = Astro.props;
 
 // Author registry — extend when FHB welcomes more bylines.
 // `photoUrl` is a direct Sanity CDN URL; the renderer appends size + format
@@ -73,6 +85,9 @@ const photoUrl = entry?.photoUrl || null;
 				</h3>
 				<p class="author-bio__role">{role ?? entry.role}</p>
 				<p class="author-bio__copy">{bio ?? entry.bio}</p>
+				{showStory && author === 'Kevin White' && (
+					<p class="author-bio__story"><a href="https://kevinandshelly.com/story/">Kevin and Shelly's story<span aria-hidden="true"> &rarr;</span></a></p>
+				)}
 			</div>
 		</div>
 	</section>
@@ -154,6 +169,19 @@ const photoUrl = entry?.photoUrl || null;
 		line-height: 1.6;
 		color: var(--color-ink, #1a1a1a);
 		max-width: 36rem;
+	}
+
+	.author-bio__story {
+		margin: 0.75rem 0 0;
+		font-family: var(--font-sans, system-ui);
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+
+	.author-bio__story a {
+		color: var(--color-brand, #a04060);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	@media (min-width: 640px) {
