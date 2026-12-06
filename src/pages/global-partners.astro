@@ -66,7 +66,7 @@ const sections = [
             <ul class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 items-stretch" role="list">
               {s.partners.map((p, i) => {
                 const inner = p.logo && p.caption ? (
-                  <span class="flex flex-col items-center gap-2">
+                  <span class="flex flex-col items-center gap-1">
                     <img
                       src={p.logo}
                       alt=""
@@ -74,7 +74,7 @@ const sections = [
                       height={p.h}
                       loading="lazy"
                       decoding="async"
-                      style={`height: 52px; width: auto; aspect-ratio: ${p.w} / ${p.h}; object-fit: contain;`}
+                      style={`height: 46px; width: auto; aspect-ratio: ${p.w} / ${p.h}; object-fit: contain;`}
                     />
                     <span class="block text-center text-sm leading-snug" style="font-family: var(--font-sans); color: var(--color-ink);">{p.caption}</span>
                   </span>
