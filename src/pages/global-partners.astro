@@ -20,6 +20,8 @@ type Partner = {
 	h: number;
 	show: boolean;
 	evidence: string;
+	/** Kevin 12-06: no own logo -> the universal UBS mark (no name) with the country set under it */
+	caption?: string;
 };
 const shown = (data.partners as Partner[]).filter((p) => p.show && p.evidence);
 const sections = [
@@ -63,7 +65,20 @@ const sections = [
             <p class="text-base mb-10 text-center leading-relaxed" style="color: var(--color-muted); font-family: var(--font-sans);">{s.lead}</p>
             <ul class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6 items-stretch" role="list">
               {s.partners.map((p, i) => {
-                const inner = p.logo ? (
+                const inner = p.logo && p.caption ? (
+                  <span class="flex flex-col items-center gap-2">
+                    <img
+                      src={p.logo}
+                      alt=""
+                      width={p.w}
+                      height={p.h}
+                      loading="lazy"
+                      decoding="async"
+                      style={`height: 52px; width: auto; aspect-ratio: ${p.w} / ${p.h}; object-fit: contain;`}
+                    />
+                    <span class="block text-center text-sm leading-snug" style="font-family: var(--font-sans); color: var(--color-ink);">{p.caption}</span>
+                  </span>
+                ) : p.logo ? (
                   <img
                     src={p.logo}
                     alt={p.name}
