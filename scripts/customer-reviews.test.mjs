@@ -29,11 +29,11 @@ test('business days skip weekends: Tue + 10 = Tue two weeks later', () => {
 	assert.equal(addBusinessDays(new Date(Date.UTC(2026, 10, 14)), 1), '2026-11-16'); // Sat -> Mon
 });
 
-test('US paid live session: order date + 10 business days (handling 3 + transit 7)', () => {
+test('US paid live session: order date + 12 business days (handling 5 + transit 7; SMP a024e0b measured dispatch)', () => {
 	const o = buildOptIn(sess());
 	assert.deepEqual(o, {
 		merchant_id: GCR_MERCHANT_ID, order_id: 'cs_live_a1B2c3', email: 'buyer@example.com',
-		delivery_country: 'US', estimated_delivery_date: '2026-11-24',
+		delivery_country: 'US', estimated_delivery_date: '2026-11-26',
 	});
 });
 
