@@ -115,4 +115,11 @@ export const GUIDES: GuideEntry[] = [
 			'Matthew 5-7 in our Father’s words — the Beatitudes, salt and light, prayer in secret, the Lord’s Prayer, the birds and lilies, ask, seek, knock and the two builders.',
 		img: 'https://cdn.sanity.io/images/rusi1hyi/production/6497aa7918fb947fc7b07cc63f3f25658934727b-5472x3462.jpg',
 	},
+	{
+		slug: 'pray-without-ceasing',
+		title: 'Pray Without Ceasing',
+		blurb:
+			'1 Thessalonians 5:17 in our Father’s words — what it means, what it does not mean, how Jesus prayed, and simple ways to stay in conversation with the Father all day.',
+		img: 'https://cdn.sanity.io/images/rusi1hyi/production/6497aa7918fb947fc7b07cc63f3f25658934727b-5472x3462.jpg',
+	},
 ];
