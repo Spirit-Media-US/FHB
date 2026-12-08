@@ -188,7 +188,7 @@ test('every live country can size the book (own cost or the Bible fallback)', as
 // ── OVERSEAS = per-country BREAK-EVEN fee (Kevin 2026-11-10, kevin-decisions L1735 "2 A") ──
 const WANT = {
 	GB: 0,
-	AU: 199,
+	AU: 299, // was 1.99: sized on the GST-taxed cost since SMP c7d4812 (Kevin 2026-12-07 L4139/L4168, Gregson AU)
 	SG: 299,
 	NO: 399,
 	CH: 399,
