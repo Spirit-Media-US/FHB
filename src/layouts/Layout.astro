@@ -500,7 +500,13 @@ const allJsonLd = [...pageJsonLd, ORGANIZATION_SCHEMA];
 		<script is:inline>
 			(function(){var d=0,ev=['pointerdown','keydown','scroll','touchstart'];function go(){if(d)return;d=1;ev.forEach(function(e){removeEventListener(e,go,{passive:true})});(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","z2c02rcf0t");}ev.forEach(function(e){addEventListener(e,go,{passive:true,once:true})});})();
 		</script>
-	</head>
+			<!-- First-party analytics (Kevin 2026-12-08, ledger): our OWN numbers, in our OWN DB, kept FOREVER —
+		     unique people (cookieless: one localStorage first-visit flag, no identifier is ever generated or
+		     sent), countries, languages, bot vs human. Cloudflare's own data is sampled and expires, so it can
+		     never be the master. The script is served by the SSR app (community /analytics.js) and posts to
+		     /api/analytics/hit there; see community/src/lib/bible-view-counter.ts + migration 0084. -->
+		<script is:inline defer src="https://thebelieverslibrary.com/analytics.js"></script>
+</head>
 	<body class="min-h-screen flex flex-col" data-dark-hero={darkHero ? 'true' : 'false'}>
 		<Header
 			brandName={brandName}
