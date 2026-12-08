@@ -108,4 +108,11 @@ export const GUIDES: GuideEntry[] = [
 			'1 Chronicles 4:9-10 in our Father’s words — who Jabez was, what each line of his prayer asks, and how it fits the Father’s heart.',
 		img: 'https://cdn.sanity.io/images/rusi1hyi/production/6497aa7918fb947fc7b07cc63f3f25658934727b-5472x3462.jpg',
 	},
+	{
+		slug: 'sermon-on-the-mount',
+		title: 'Sermon on the Mount',
+		blurb:
+			'Matthew 5-7 in our Father’s words — the Beatitudes, salt and light, prayer in secret, the Lord’s Prayer, the birds and lilies, ask, seek, knock and the two builders.',
+		img: 'https://cdn.sanity.io/images/rusi1hyi/production/6497aa7918fb947fc7b07cc63f3f25658934727b-5472x3462.jpg',
+	},
 ];
