@@ -87,6 +87,24 @@ const LIVE_LANGS = (() => {
 })();
 const OUT = path.resolve(process.cwd(), 'public/sitemap-read.xml');
 
+// FHB -> TBL reader move, per-language waves (Kevin 2026-12-03 2A/3A/4A; deploy GO 2026-12-10). A language in community's
+// src/data/read-moved-langs.json lives on thebelieverslibrary.com: its URLs (loc + every hreflang alternate) are TBL's,
+// matching community's canonical/hreflang (lib/read-url.ts readOriginFor) and the apex router's 301. Both GSC properties
+// are owned by the same account, so a cross-site listing here is valid. Unreadable list -> nothing moved (logged).
+const TBL_SITE = 'https://thebelieverslibrary.com';
+const MOVED = (() => {
+	try {
+		const v = JSON.parse(fs.readFileSync('/srv/sites/community/src/data/read-moved-langs.json', 'utf8'));
+		if (!Array.isArray(v)) throw new Error('not a list');
+		console.log(`[gen-sitemap-read] moved to TBL: ${v.join(', ') || '(none)'}`);
+		return new Set(v);
+	} catch (err) {
+		console.warn(`[gen-sitemap-read] read-moved-langs.json unreadable (${err.message}); no language treated as moved`);
+		return new Set();
+	}
+})();
+const siteFor = (lang) => (MOVED.has(lang) ? TBL_SITE : SITE);
+
 // The same live list, with each language's English name, for the PAGES (Kevin 2026-10-14:
 // "Never allow read to get behind again"). src/data/receive.ts counts and links every live
 // reader language from this file, so Home, About and /legacy/ follow the reader on the next
@@ -221,7 +239,7 @@ for (const lang of LOCALIZED) {
 // 2026-09-14 dev build: es 1189 -> 174). Probe one known book per language.
 if (process.env.SITEMAP_SKIP_LIVE_CHECK !== '1') {
 	for (const [lang, t] of [...LOCAL_SLUGS]) {
-		const probe = `${SITE}/read/${lang}/${t.get('john') ?? [...t.values()][0]}/1/`;
+		const probe = `${siteFor(lang)}/read/${lang}/${t.get('john') ?? [...t.values()][0]}/1/`;
 		let ok = false;
 		const r = await probeWithCache(
 			[{ url: probe }],
@@ -247,7 +265,7 @@ const urlSlug = (lang, key) => LOCAL_SLUGS.get(lang)?.get(key) ?? key;
 const chapterUrl = (lang, slug, n) =>
 	lang === 'en'
 		? `${SITE}/read/${urlSlug(lang, slug)}/${n}/`
-		: `${SITE}/read/${lang}/${urlSlug(lang, slug)}/${n}/`;
+		: `${siteFor(lang)}/read/${lang}/${urlSlug(lang, slug)}/${n}/`;
 
 // ── LIVE GUARD: never advertise a chapter production does not serve ──────────
 // The chapter data above is the translation pipeline's BUILD-TIME output, which
@@ -449,7 +467,7 @@ const hubsFor = (lang) =>
 	lang === 'en'
 		? [`${SITE}/read/`, `${SITE}/read/en/`, `${SITE}/read/verse-of-the-day/`] // VOTD: one page, plan W2 2026-10-21
 		: byLang.get(lang)?.size
-			? [`${SITE}/read/${lang}/`]
+			? [`${siteFor(lang)}/read/${lang}/`]
 			: [];
 const allHubs = LIVE_LANGS.flatMap(hubsFor);
 for (const l of LIVE_LANGS) for (const hub of hubsFor(l)) parts.push(hubEntry(hub, l));
@@ -484,7 +502,7 @@ try {
 // these files), so each language lists the books the live guard kept for it — the same books
 // whose chapters it lists, so no page is advertised that production does not serve.
 const bookUrl = (lang, key) =>
-	lang === 'en' ? `${SITE}/read/${urlSlug(lang, key)}/` : `${SITE}/read/${lang}/${urlSlug(lang, key)}/`;
+	lang === 'en' ? `${SITE}/read/${urlSlug(lang, key)}/` : `${siteFor(lang)}/read/${lang}/${urlSlug(lang, key)}/`;
 const bookEntry = (u, lang, key) =>
 	`<url><loc>${esc(u)}</loc>${lmTag(HUB_LM.get(lang)?.books.get(key))}<changefreq>weekly</changefreq><priority>0.7</priority></url>`;
 // Only books holding chapters: English's raw tree also lists the language folders (drafts/<lang>/),
