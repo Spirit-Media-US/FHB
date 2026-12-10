@@ -37,6 +37,7 @@ export const TYPES = [
 			'print/order',
 			'translation-progress',
 			'partners',
+			'global-partners',
 			'press',
 			'give',
 			'family',

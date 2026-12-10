@@ -74,6 +74,7 @@ const ladder = [...tiers].filter((t) => t.pct > 0).sort((a, b) => a.min - b.min)
 	<select id={`${idp}-country`} class="osum__email" name="country" autocomplete="country" data-country>
 		{LIVE_COUNTRIES.map((c) => <option value={c.code}>{en ? c.name : regionName(lang, c.code)}</option>)}
 	</select>
+	<p class="osum__hint" data-fwd-notice role="status" hidden></p>
 	</>)}
 	</div>
 	<p class="osum__note" data-ship-note><span data-t={shipKey}>{t(shipKey)}</span> · <span data-t="s.tax">{t('s.tax')}</span></p>
@@ -84,6 +85,8 @@ const ladder = [...tiers].filter((t) => t.pct > 0).sort((a, b) => a.min - b.min)
 	<select id={`${idp}-country`} class="osum__email" name="country" autocomplete="country" data-country>
 		{LIVE_COUNTRIES.map((c) => <option value={c.code}>{en ? c.name : regionName(lang, c.code)}</option>)}
 	</select>
+	{/* a forwarder country (PH Buyandship / UA Nova Poshta, Kevin 2026-12-03): EMPTY in the page, text from the server */}
+	<p class="osum__hint" data-fwd-notice role="status" hidden></p>
 	</>)}
 	<label class="osum__label" for={`${idp}-email`} data-t="s.email">{t('s.email')}</label>
 	{edition && en && <p class="osum__hint" id={`${idp}-email-hint`}>For your receipt, and to check your first-order saving.</p>}

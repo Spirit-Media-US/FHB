@@ -29,7 +29,8 @@ test('data: every pending country has landed cost; unmeasured = its zone max', (
 	assert.deepEqual(raw.landedCost.zoneMax, zmax);
 });
 test('net formula: price - (4.4% + $0.30) - landed', () => {
-	assert.ok(Math.abs(netPerItemUsd('moms-pb', 7999, row('PH')) - (79.99 - (79.99 * 0.044 + 0.3) - 63.17)) < 1e-9);
+	// IN: the direct far-band row PH had until 2026-12-03 (PH is now the Buyandship forwarder route, its own net formula)
+	assert.ok(Math.abs(netPerItemUsd('moms-pb', 7999, row('IN')) - (79.99 - (79.99 * 0.044 + 0.3) - 63.17)) < 1e-9);
 	assert.equal(volumesFor('lp-set-pb'), 3);
 	assert.equal(volumesFor('moms-pb'), 1);
 });
@@ -52,9 +53,10 @@ test('failure path: unknown / cost-less destination fails closed (no discount), 
 	assert.equal(marginCheck(pb, 15, 'GB', [{ code: 'GB' }]).ok, false);
 });
 test('volume tiers are sized too; a set counts three volumes', () => {
-	for (const pct of [10, 20, 30]) assert.equal(marginCheck(pb, pct, 'PH', ROWS).ok, true, `${pct}%`);
+	// IN: direct far band (PH is a forwarder route since 2026-12-03)
+	for (const pct of [10, 20, 30]) assert.equal(marginCheck(pb, pct, 'IN', ROWS).ok, true, `${pct}%`);
 	assert.equal(marginCheck([{ slug: 'lp-set-pb', retail: 24999 }], 15, 'GB', ROWS).ok, true);
-	assert.equal(marginCheck([{ slug: 'lp-set-pb', retail: 24999 }], 30, 'PH', ROWS).ok, true); // 3 x $63.17 landed, covered by the fee
+	assert.equal(marginCheck([{ slug: 'lp-set-pb', retail: 24999 }], 30, 'IN', ROWS).ok, true); // 3 x $63.17 landed, covered by the fee
 });
 test('floor constants', () => { assert.equal(MIN_NET_USD, 20); assert.equal(MIN_NET_FAR_USD, 10); });
 
@@ -76,12 +78,13 @@ test('dvc-checkout US first order still gets WELCOME15 (unchanged)', async () =>
 	assert.match(decodeURIComponent(body), /adaptive_pricing\[enabled\]=true/); // 3A, unit 2kd
 	assert.match(decodeURIComponent(body), /shipping_options\[1\]\[shipping_rate_data\]\[display_name\]=Expedited delivery/); // US Expedited (Kevin 2026-11-14 '1A')
 	const { SHIP_CODES } = await import('../src/lib/shipCountries.ts');
-	if (!SHIP_CODES.includes('PH')) {
-		const r2 = await mk('PH'); // pending country: refused outright, never reaches Stripe
+	// IN: a live direct far-band country (PH moved to the Buyandship forwarder route 2026-12-03, where no 15% applies)
+	if (!SHIP_CODES.includes('IN')) {
+		const r2 = await mk('IN'); // pending country: refused outright, never reaches Stripe
 		assert.equal(r2.status, 400);
 	} else {
 		body = '';
-		await mk('PH'); // live far-band country: WELCOME15 is offered here too (1A), taken off the unit price
+		await mk('IN'); // live far-band country: WELCOME15 is offered here too (1A), taken off the unit price
 		assert.doesNotMatch(decodeURIComponent(body), /discounts\[0\]/);
 		assert.match(decodeURIComponent(body), /unit_amount\]=6799/);
 	}

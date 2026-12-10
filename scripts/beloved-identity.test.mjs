@@ -188,7 +188,7 @@ test('every live country can size the book (own cost or the Bible fallback)', as
 // ── OVERSEAS = per-country BREAK-EVEN fee (Kevin 2026-11-10, kevin-decisions L1735 "2 A") ──
 const WANT = {
 	GB: 0,
-	AU: 199,
+	AU: 299, // was 1.99: sized on the GST-taxed cost since SMP c7d4812 (Kevin 2026-12-07 L4139/L4168, Gregson AU)
 	SG: 299,
 	NO: 399,
 	CH: 399,
@@ -202,7 +202,8 @@ const WANT = {
 	ES: 699,
 	NL: 699,
 	IN: 699,
-	PH: 699,
+	// PH left this table 2026-12-03: it is the Buyandship FORWARDER route (Kevin ~21:15Z, SMP a1201ee), where a book's fee
+	// is sized on its net AFTER the $30 per-order credit and a checkout needs the route's coupon (SMP store-checkout pins it)
 	ZA: 699,
 	NZ: 699,
 	IE: 899,
@@ -279,10 +280,11 @@ test('Bible pricing and floor are byte-identical: fee/net numbers pinned', () =>
 	}
 });
 test('Bible-only cart overseas: unchanged (fee from the Bible floor, no book line)', async () => {
-	const r = await post({ counts: { [BIBLE]: 2 }, country: 'PH' });
+	// IN: direct far band (PH is the Buyandship forwarder route since 2026-12-03)
+	const r = await post({ counts: { [BIBLE]: 2 }, country: 'IN' });
 	const l = lines(r.s);
 	assert.equal(r.status, 200);
-	const fee = handlingFeeCents(BIBLE, unitAfter(BIBLE_LIST, 0), byCode('PH'));
+	const fee = handlingFeeCents(BIBLE, unitAfter(BIBLE_LIST, 0), byCode('IN'));
 	assert.deepEqual([l[0].qty, l[0].unit], [2, BIBLE_LIST]);
 	if (fee > 0) assert.deepEqual([l[1].unit, l[1].qty], [fee, 2]);
 	assert.ok(!l.some(isBi));

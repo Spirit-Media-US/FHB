@@ -65,6 +65,13 @@ interface ShipCredit {
 	country: string;
 	cents: number;
 	label: string;
+	/** forwarder country (Kevin 2026-12-03): "You will need the receiver's <forwarder> US address ... to continue" */
+	notice?: string;
+	/** forwarder route (deploy-1 2026-12-03 19:28Z): replaces "Free standard shipping", e.g. "Shipped through Buyandship
+	 *  to the receiver's US address" */
+	via?: string;
+	/** the credit's short name, e.g. "Nova Poshta delivery credit"; '' with cents 0 on a route with no credit (PH) */
+	name?: string;
 	eligible: string[];
 }
 
@@ -333,6 +340,12 @@ function init(root: HTMLElement) {
 		const total = base + h.total - creditCents;
 		for (const d of qa('[data-sum-credit]')) d.hidden = creditCents <= 0;
 		set('[data-sum-credit-label]', cr ? cr.label : '');
+		// the forwarder notice belongs to the ship-to country itself (before checkout, whatever the cart holds)
+		const fwdText = credit && credit.country === code ? (credit.notice ?? '') : '';
+		for (const d of qa('[data-fwd-notice]')) {
+			d.textContent = fwdText;
+			d.hidden = !fwdText;
+		}
 		// The edition box sizes each row's fee on the discount the total actually applies (audit 11-14: at 10+ copies
 		// the row said the first-order fee while the summary charged the volume-tier fee); the catalog keeps 15%.
 		paintFees(q('[data-pick]') ? appliedPct : FIRST_ORDER_PCT);
@@ -360,6 +373,40 @@ function init(root: HTMLElement) {
 					: `${t('p.firstOrder')}: −${money(firstSave)}`;
 		}
 		for (const el of qa('[data-ship-note]')) el.hidden = quoting;
+		// FORWARDER SHIP-TO (deploy-1 2026-12-03 19:28Z): never "Free standard shipping" above a handling fee and a
+		// delivery credit. The server's `via` line says how it ships, with the handling and credit the summary shows;
+		// every other country keeps the page's own words (the route's words come only from the server).
+		const fwdNow = credit && credit.country === code && credit.via ? credit : null;
+		for (const el of qa('[data-ship-note] [data-t^="s.ship"]')) {
+			el.textContent = fwdNow
+				? [
+						fwdNow.via,
+						h.total > 0 && row ? `${feeLabel(S, row.label)} ${money(h.total)}` : '',
+						creditCents > 0 && fwdNow.name ? `${fwdNow.name} -${money(creditCents)}` : '',
+					]
+						.filter(Boolean)
+						.join(' · ')
+				: t(el.dataset.t ?? 's.shipFree');
+		}
+		// the shipping choice, the sentence inside it, and the offer line above the box (outside [data-order], beside it):
+		// on a forwarder ship-to they say the route (no "free standard shipping", and no first-order 15% there either)
+		const offerEls = [
+			...(root.parentElement?.querySelectorAll<HTMLElement>('[data-ship-offer]') ?? []),
+		];
+		for (const el of [...qa<HTMLElement>('[data-acc-ship]'), ...offerEls]) {
+			el.dataset.orig ??= el.textContent ?? '';
+			el.textContent = fwdNow
+				? `${fwdNow.via ?? ''}${el.hasAttribute('data-ship-stop') ? '.' : ''}`
+				: el.dataset.orig;
+		}
+		// a forwarder route has no expedited option (Stripe gets none), so its note goes too
+		for (const n of qa('[data-expedited-note]')) n.hidden = !row || Boolean(fwdNow);
+		// the catalog's ships-to paragraph ("Free standard shipping worldwide from print sites ...", ShipsDisclosure, both
+		// copies) is COUNTRY-AWARE: it steps aside while a forwarder country is the ship-to (the box names the route there)
+		// and returns for every other country, so no language table needs a new sentence. Inline display, because the
+		// component's own media rules would override [hidden].
+		for (const el of qa('[data-ships-line], [data-ships-details]'))
+			el.style.display = fwdNow ? 'none' : '';
 		// Far-band countries get no volume tiers (they are quoted): the bulk choice says so instead of "Save up to".
 		for (const el of qa<HTMLElement>('[data-acc-volume]')) {
 			el.dataset.orig ??= el.textContent ?? '';
