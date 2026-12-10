@@ -18,7 +18,10 @@ const fixed = hoistStatic(naive);
 test('the pre-fix file reproduces the outage: Cloudflare drops rules', () => {
 	const p = cloudflareParse(naive);
 	assert.ok(p.dropped.length > 0, 'expected dropped rules in the naive append');
-	assert.equal(resolve(p.applied, '/bibles/lang/ht/'), null);
+	// Which listed code falls past the cut depends on how many are listed (ht did until hil/ilo
+	// were listed 2026-12-10), so assert on the data: some listed code is lost in the naive file.
+	const codes = lines.map((l) => (l.match(/^\/bibles\/lang\/([a-z-]+)\/\s/) || [])[1]).filter(Boolean);
+	assert.ok(codes.some((c) => resolve(p.applied, `/bibles/lang/${c}/`) === null), 'no listed code dropped');
 	assert.equal(resolve(p.applied, '/bibles/lang/zz/'), null);
 });
 
