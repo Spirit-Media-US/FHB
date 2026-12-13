@@ -7,8 +7,10 @@
 // Script comes from the endonym's own Unicode script (CJK and Hangul are named by hand: the
 // Unicode name says only "CJK"). No per-language launch date is recorded in any of these files,
 // so none is published.
+
 import { execFileSync } from 'node:child_process';
 import registry from '../data/edition-registry.json' with { type: 'json' };
+import { readLangHref } from '../data/language-editions';
 import roster from '../data/language-roster.json' with { type: 'json' };
 import readerLanguages from '../data/reader-languages.json' with { type: 'json' };
 
@@ -130,11 +132,7 @@ export const rows: LanguageRow[] = (
 						: print
 							? 'print edition'
 							: 'in preparation',
-			read_url: read
-				? l.code === 'en'
-					? `${SITE_URL}/read/`
-					: `${SITE_URL}/read/${l.code}/`
-				: null,
+			read_url: read ? readLangHref(l.code, true) : null,
 		};
 	})
 	.sort((a, b) => (a.code === 'en' ? -1 : b.code === 'en' ? 1 : a.name.localeCompare(b.name)));

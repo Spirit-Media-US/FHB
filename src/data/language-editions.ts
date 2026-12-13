@@ -30,6 +30,20 @@
 // other /print card.
 import registry from './edition-registry.json' with { type: 'json' };
 import roster from './language-roster.json' with { type: 'json' };
+import readerLanguages from './reader-languages.json' with { type: 'json' };
+
+/** Languages whose /read pages moved to thebelieverslibrary.com (community read-moved-langs.json, carried into
+ *  reader-languages.json by gen-sitemap-read.mjs). FHB links them at their canonical, never through the 301 hop
+ *  (deploy ruling 2026-12-13 14:33Z). */
+const MOVED_READ = new Set<string>((readerLanguages as { moved?: string[] }).moved ?? []);
+const FHB_SITE = 'https://fathersheartbible.com';
+/** A language's reader home: '/read/' for English, TBL's URL for a moved language, else /read/<code>/.
+ *  `absolute` = full FHB URL (structured data, feeds). */
+export const readLangHref = (code: string, absolute = false): string => {
+	if (MOVED_READ.has(code)) return `https://thebelieverslibrary.com/read/${code}/`;
+	const p = code === 'en' ? '/read/' : `/read/${code}/`;
+	return absolute ? `${FHB_SITE}${p}` : p;
+};
 
 export interface LanguageEdition {
 	code: string;
