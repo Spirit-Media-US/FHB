@@ -2,11 +2,13 @@
 interface Props {
 	text: string;
 	reference?: string;
+	/** Optional reader link for the reference, e.g. /read/john/3/#v16 */
+	href?: string;
 	translation?: string;
 	dark?: boolean;
 }
 
-const { text, reference, translation, dark = false } = Astro.props;
+const { text, reference, href, translation, dark = false } = Astro.props;
 ---
 
 <div class="text-center max-w-2xl mx-auto" data-reveal="fade">
@@ -20,7 +22,7 @@ const { text, reference, translation, dark = false } = Astro.props;
 		{reference && (
 			<footer>
 				<cite class="not-italic text-xs tracking-[0.15em] uppercase" style={`font-family: var(--font-body); color: ${dark ? 'var(--color-inverse-primary)' : 'var(--color-primary)'};`}>
-					— {reference}{translation ? ` · ${translation}` : ''}
+					— {href ? <a href={href} style="color: inherit; text-decoration: none;">{reference}</a> : reference}{translation ? ` · ${translation}` : ''}
 				</cite>
 			</footer>
 		)}
