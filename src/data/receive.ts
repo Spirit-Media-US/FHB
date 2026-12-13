@@ -10,7 +10,12 @@
 import { FIRST_ORDER_PCT } from '../lib/order-pricing';
 import digital from './digital-listings-public';
 import { dvcEditions } from './dvc-editions';
-import { allLanguageEditions, LANGUAGE_EDITION_TOTAL, langSlug } from './language-editions';
+import {
+	allLanguageEditions,
+	LANGUAGE_EDITION_TOTAL,
+	langSlug,
+	readLangHref,
+} from './language-editions';
 import { hasSpeakers, speakersOf } from './language-speakers';
 import readerLanguages from './reader-languages.json' with { type: 'json' };
 
@@ -117,13 +122,13 @@ export const languageLinks: { code: string; name: string; readHref: string; prin
 		...allLanguageEditions.map((l) => ({
 			code: l.code,
 			name: l.english,
-			readHref: `/read/${l.code}/`,
+			readHref: readLangHref(l.code),
 			printHref: l.soon ? undefined : `/bibles/${langSlug(l)}-bible/`,
 		})),
 		...readOnlyLanguages.map((r) => ({
 			code: r.code,
 			name: r.english,
-			readHref: `/read/${r.code}/`,
+			readHref: readLangHref(r.code),
 		})),
 	].sort((a, b) => a.name.localeCompare(b.name));
 

@@ -1,12 +1,13 @@
 ---
+import { GBM_POSTER, GBM_VIDEO_ID, gbmVideoNode } from '../data/gbmMedia';
+import { GLOBAL_BIBLE_MONTH } from '../data/globalBibleMonth';
 // /global-bible-month — answer page for the exact phrase "global bible month" (research
 // 2026-10-28: demand is a short November spike; GSC had zero such queries). Truthful framing only:
 // Global Bible Month is YouVersion's November 30-Day Bible Challenge with partners; FHB is NOT an
 // official partner and nothing here implies it. The 30-day list renders from
 // src/data/globalBibleMonth.ts (generated from claude-config/jobs/state/dbl-nov-30in30.json):
 // a language links to its /read/<code>/ hub ONLY when status is 'readable'. Never "new" for FHB.
-import { GBM_POSTER, GBM_VIDEO_ID, gbmVideoNode } from '../data/gbmMedia';
-import { GLOBAL_BIBLE_MONTH } from '../data/globalBibleMonth';
+import { readLangHref } from '../data/language-editions';
 import Layout from '../layouts/Layout.astro';
 import { gbmCounts } from '../lib/gbmCounts';
 import { fitDescription, fitTitle } from '../lib/seoFit';
@@ -79,9 +80,7 @@ const itemListSchema = {
 		'@type': 'ListItem',
 		position: i + 1,
 		name: `${fmt(r.date)}: ${r.name}`,
-		...(r.status === 'readable' && r.code
-			? { url: `https://fathersheartbible.com/read/${r.code}/` }
-			: {}),
+		...(r.status === 'readable' && r.code ? { url: readLangHref(r.code, true) } : {}),
 	})),
 };
 const faqSchema = {
@@ -167,7 +166,7 @@ const LINK = 'color: var(--color-brand);';
 							<span style="color: var(--color-muted); min-width: 9.5rem;">{fmt(r.date)}</span>
 							<span class="flex-1 min-w-0 [overflow-wrap:anywhere]" style="color: var(--color-ink);">
 								{r.status === 'readable' && r.code ? (
-									<a href={`/read/${r.code}/`} style={LINK} class="font-semibold hover:underline">{r.name}</a>
+									<a href={readLangHref(r.code)} style={LINK} class="font-semibold hover:underline">{r.name}</a>
 								) : (
 									r.name
 								)}
