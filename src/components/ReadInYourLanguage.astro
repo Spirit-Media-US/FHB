@@ -4,6 +4,7 @@
 // community registry each build), so a language that goes live appears here on the next build
 // with no list to remember. `first` = codes shown first (a country page passes the languages
 // spoken there); everything else follows in registry order. W3, master SEO/AEO plan 2026-10-28.
+import { readLangHref } from '../data/language-editions';
 import readerLanguages from '../data/reader-languages.json' with { type: 'json' };
 
 interface Props {
@@ -11,12 +12,15 @@ interface Props {
 	heading?: string;
 	introHtml?: string;
 	bg?: string;
+	/** One line: the live-language count + every language as an inline link (About, Leadership; deploy M8 ruling 2026-12-13). */
+	compact?: boolean;
 }
 const {
 	first = [],
 	heading = 'Read in your language',
 	introHtml = 'Father&rsquo;s Heart Bible&trade; is free to read online in every language below &mdash; open its home page and choose any book.',
 	bg = 'var(--color-surface)',
+	compact = false,
 } = Astro.props;
 
 type Row = { code: string; name: string; endonym?: string };
@@ -26,6 +30,18 @@ const leadCodes = new Set(lead.map((r) => r.code));
 const rows = [...lead, ...all.filter((r) => !leadCodes.has(r.code))];
 ---
 
+{compact ? (
+<section class="px-6 py-8 lg:px-8 read-in-your-language" style={`background-color: ${bg};`}>
+	<p class="mx-auto max-w-4xl text-base leading-relaxed" style="font-family: var(--font-sans); color: var(--color-muted);">
+		Read Father&rsquo;s Heart Bible&trade; free in {rows.length} languages:{' '}
+		{rows.map((r, i) => (
+			<>
+				<a href={readLangHref(r.code)} lang={r.code} class="no-underline hover:underline" style="color: var(--color-brand);">{r.endonym || r.name}</a>{i < rows.length - 1 ? ' · ' : '.'}
+			</>
+		))}
+	</p>
+</section>
+) : (
 <section class="px-6 py-12 lg:px-8 lg:py-14 read-in-your-language" style={`background-color: ${bg};`}>
 	<div class="mx-auto max-w-4xl">
 		<h2 class="text-2xl md:text-3xl font-light leading-tight" style="font-family: var(--font-serif); color: var(--color-ink);">{heading}</h2>
@@ -33,7 +49,7 @@ const rows = [...lead, ...all.filter((r) => !leadCodes.has(r.code))];
 		<ul class="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-2.5">
 			{rows.map((r) => (
 				<li>
-					<a href={r.code === "en" ? "/read/" : `/read/${r.code}/`} class="no-underline hover:underline" style="font-family: var(--font-sans); color: var(--color-brand);">
+					<a href={readLangHref(r.code)} class="no-underline hover:underline" style="font-family: var(--font-sans); color: var(--color-brand);">
 						<span lang={r.code} class="font-medium">{r.endonym || r.name}</span>{r.endonym && r.endonym !== r.name && <span style="color: var(--color-muted);"> &middot; {r.name}</span>}
 					</a>
 				</li>
@@ -41,3 +57,4 @@ const rows = [...lead, ...all.filter((r) => !leadCodes.has(r.code))];
 		</ul>
 	</div>
 </section>
+)}

@@ -3,7 +3,7 @@ import CoverMarquee from '../components/CoverMarquee.astro';
 import Section from '../components/Section.astro';
 import VideoHeroInner from '../components/VideoHeroInner.astro';
 import YouVersionBanner from '../components/YouVersionBanner.astro';
-import { allLanguageEditions, langSlug } from '../data/language-editions';
+import { allLanguageEditions, langSlug, readLangHref } from '../data/language-editions';
 import reach from '../data/language-reach.json' with { type: 'json' };
 import { ROSTER_TOTAL, upcomingLanguages } from '../data/language-roster';
 import { LANGUAGE_TOTAL, readOnlyLanguages } from '../data/receive';
@@ -128,7 +128,7 @@ const languages = [
 		flag: r.flag,
 		region: r.region,
 		reach: fmtReach(reachOf(r.code)),
-		href: `/read/${r.code}/`,
+		href: readLangHref(r.code),
 	})),
 ].sort((a, b) => a.name.localeCompare(b.name));
 

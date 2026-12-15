@@ -3,12 +3,14 @@
 // to each edition at every retailer and a toggle between retailers. FHB is its own retailer (Kevin 2026-11-08,
 // "We will stop pointing people to Amazon"; 2026-11-10: no Amazon on this page at all), so the buy-direct banner leads and every other retailer is
 // secondary. This is the ONLY page that carries retailer links. Every link is server-rendered (works with no
-// JavaScript); the toggle only filters. Links come from src/data/retailer-links.json and appear only where
+// JavaScript); the toggle only filters. Print links come from src/data/retailer-links.json, digital links from
+// src/data/digital-listings.json (the master; see digitalLinks below), and appear only where
 // verified; a card shows only the retailers that have a verified listing for it (plus Buy direct) — never a guessed URL, no "Not listed" rows.
 // Editions + ISBNs come from src/data/isbn-list.json (the business master snapshot), never typed here.
 import Section from '../components/Section.astro';
 import VideoHeroInner from '../components/VideoHeroInner.astro';
 import { cardUrl } from '../data/card-art';
+import digitalListings from '../data/digital-listings-public';
 import isbns from '../data/isbn-list.json' with { type: 'json' };
 import { allLanguageEditions, langSlug } from '../data/language-editions';
 import links from '../data/retailer-links.json' with { type: 'json' };
@@ -45,7 +47,55 @@ const retailers = (links.retailers as { key: string; name: string }[]).filter(
 );
 const DIRECT = '15% off 1st order + Free Shipping';
 const printLinks = links.print as Record<string, Record<string, Partial<Record<Fmt, string>>>>;
-const digitalLinks = links.digital as Record<string, Record<string, Record<string, string>>>;
+// Digital store links: ONE master, src/data/digital-listings.json via digital-listings-public (Amazon already
+// dropped there). Deploy ruling 2026-12-13 12:45Z: the hand-kept retailer-links.json showed 26 audiobooks while
+// 48+ were live (pcm absent). Every master listing renders, for every language it has. retailer-links.json
+// `digital` only ADDS stores the master does not carry yet (Apple Books / Bookshop.org eBook); a URL the master
+// already lists for that language is never shown twice. An unknown master store name fails the build.
+const STORE_KEY: Record<string, string> = {
+	'Google Play': 'google',
+	Kobo: 'kobo',
+	'Apple Books': 'apple',
+	'Barnes & Noble': 'bn',
+};
+const digitalLinks: Record<string, Record<string, Record<string, string>>> = {
+	ebook: {},
+	listening: {},
+	audiobook: {},
+};
+{
+	const seen = new Map<string, Set<string>>();
+	const add = (fmt: string, lang: string, key: string, url: string) => {
+		const urls = seen.get(lang) ?? new Set<string>();
+		if (!digitalLinks[fmt] || urls.has(url)) return;
+		const row = digitalLinks[fmt][lang] ?? {};
+		if (row[key]) return;
+		row[key] = url;
+		digitalLinks[fmt][lang] = row;
+		urls.add(url);
+		seen.set(lang, urls);
+	};
+	for (const [lang, formats] of Object.entries(
+		digitalListings as Record<string, Record<string, { store: string; url: string }[]>>,
+	)) {
+		for (const [fmt, entries] of Object.entries(formats ?? {})) {
+			if (!Array.isArray(entries)) continue;
+			for (const e of entries) {
+				const key = STORE_KEY[e.store];
+				if (!key)
+					throw new Error(
+						`where-to-buy: unknown store "${e.store}" in digital-listings.json (${lang} ${fmt})`,
+					);
+				add(fmt, lang, key, e.url);
+			}
+		}
+	}
+	for (const [fmt, byLang] of Object.entries(
+		links.digital as Record<string, Record<string, Record<string, string>>>,
+	))
+		for (const [lang, row] of Object.entries(byLang))
+			for (const [key, url] of Object.entries(row)) add(fmt, lang, key, url);
+}
 
 const langByCode = new Map(allLanguageEditions.map((l) => [l.code, l]));
 const langHref = (code?: string) => {

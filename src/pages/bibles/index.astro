@@ -9,6 +9,7 @@ import readerLanguages from '../../data/reader-languages.json';
 // directory between them and links to all three.
 import Layout from '../../layouts/Layout.astro';
 import { fitDescription, fitTitle } from '../../lib/seoFit';
+import { LIVE_COUNTRIES } from '../../lib/shipCountries';
 
 type Ed = {
 	slug: string;
@@ -44,6 +45,16 @@ const languages = all
 
 const total = all.length;
 const readCount = readerLanguages.languages.length;
+// AEO lever 1 (pmseoaeo 2026-12-15, aeo-state/fhb-best-personal-bible-20261215.md): the reach sentence is Kevin's
+// approved wording; every number in it is MEASURED here, never typed. English editions = general + journaling +
+// audience editions + Large Print counted once (3 volumes). Audio = lang-audio.json complete (via
+// reader-languages.json audioLanguages) plus English, whose verse audio is not in that file.
+const englishEditions =
+	general.length + journaling.length + audience.length + (large.length ? 1 : 0);
+const audioCount =
+	readerLanguages.audioLanguages.length + (readerLanguages.audioLanguages.includes('en') ? 0 : 1);
+const shipCount = LIVE_COUNTRIES.length;
+const BEST_UPDATED = '2026-12-15';
 const PAGE_URL = 'https://fathersheartbible.com/bibles/';
 const hrefFor = (e: Ed) => `/bibles/${e.slug}-bible/`;
 const abs = (e: Ed) => `https://fathersheartbible.com${hrefFor(e)}`;
@@ -74,6 +85,8 @@ const collectionSchema = {
 		url: 'https://fathersheartbible.com/',
 	},
 	publisher: { '@id': 'https://spiritmediapublishing.com/#organization' },
+	// Each edition's Book/Product node lives on its own page (@id <page>#book); point to it, never duplicate it.
+	hasPart: ordered.map((e) => ({ '@id': `${abs(e)}#book` })),
 	mainEntity: {
 		'@type': 'ItemList',
 		numberOfItems: ordered.length,
@@ -94,6 +107,18 @@ const breadcrumbSchema = {
 	],
 };
 const FAQS = [
+	{
+		q: 'Which Father’s Heart Bible™ is best for personal reading?',
+		a: `For most readers, the <a href="/bibles/fathers-heart-bible/" style="color: var(--color-brand);" class="hover:underline">General edition</a>: the complete Bible in one volume with 1,355 study notes. For devotional reading and journaling, <a href="/bibles/journaling-bible/" style="color: var(--color-brand);" class="hover:underline">She Hears Her Father’s Voice</a>, the wide-margin journaling edition. For larger type, the <a href="/bibles/lp-set-bible/" style="color: var(--color-brand);" class="hover:underline">Large Print Bible</a> in 3 volumes. For daily reading, start free: <a href="/read/" style="color: var(--color-brand);" class="hover:underline">read online</a>, follow the <a href="/read-the-bible-in-a-year/" style="color: var(--color-brand);" class="hover:underline">365-day plan</a> and listen to the audio.`,
+	},
+	{
+		q: 'What is the best personal study Bible?',
+		a: `For personal study, the Father’s Heart Bible™ <a href="/bibles/fathers-heart-bible/" style="color: var(--color-brand);" class="hover:underline">General edition</a> gives you the complete Bible with an introduction to each book, a Father’s note closing each book with a short prayer, and 1,355 study notes, including 31 on manuscript differences. The notes serve the reader, not the scholar. In Divine Voice™ Color, the words spoken by our Father show in blue, the words of the Son in red, and the words of the Spirit in purple.`,
+	},
+	{
+		q: 'What is the best Bible for daily reading?',
+		a: `The one you will open every day. Father’s Heart Bible™ is free to <a href="/read/" style="color: var(--color-brand);" class="hover:underline">read online</a> in ${readCount} languages with no account, and to hear as an audio Bible in ${audioCount} languages. The <a href="/read-the-bible-in-a-year/" style="color: var(--color-brand);" class="hover:underline">365-day plan</a> takes you through the whole Bible in a year, with every day linked to the reader.`,
+	},
 	{
 		q: "How many editions of Father's Heart Bible are there?",
 		a: `${total} print editions have their own page: the general edition, a journaling edition, ${audience.length} audience editions, ${large.length} large print volumes and sets, and ${languages.length} language editions. Each page shows that edition's ISBN, price and binding.`,
@@ -146,6 +171,28 @@ const linkStyle = 'color: var(--color-brand); font-family: var(--font-sans);';
 					<li><a href="#large-print" style={linkStyle} class="hover:underline">Large print</a></li>
 					<li><a href="#languages" style={linkStyle} class="hover:underline">Languages ({languages.length})</a></li>
 				</ul>
+			</div>
+		</section>
+
+		<section id="best-for-personal-reading" class="px-6 py-10 lg:px-8 lg:py-14" style="background-color: var(--color-surface); scroll-margin-top: 1.5rem;">
+			<div class="mx-auto max-w-3xl">
+				<h2 class="text-2xl md:text-3xl font-light leading-tight" style="font-family: var(--font-serif); color: var(--color-ink);">Which Father&rsquo;s Heart Bible&trade; is best for personal reading?</h2>
+				<p class="mt-2 text-sm" style="font-family: var(--font-sans); color: var(--color-muted);">By Kevin White &middot; Updated <time datetime={BEST_UPDATED}>December 15, 2026</time></p>
+				<p class="mt-5 text-lg leading-relaxed" style="font-family: var(--font-sans); color: var(--color-ink);">
+					For most readers, the best choice is the General edition: the complete Bible in one volume with 1,355 study notes. Choose by how you read:
+				</p>
+				<ul class="mt-4 space-y-3 text-lg leading-relaxed list-disc pl-6" style="font-family: var(--font-sans); color: var(--color-muted);">
+					<li><strong style="color: var(--color-ink);">Everyday reading:</strong> the <a href="/bibles/fathers-heart-bible/" style={linkStyle} class="hover:underline">General edition</a>, with an introduction to each book and 1,355 study notes.</li>
+					<li><strong style="color: var(--color-ink);">Devotional reading and journaling:</strong> <a href="/bibles/journaling-bible/" style={linkStyle} class="hover:underline">She Hears Her Father&rsquo;s Voice</a>, the 8 x 10 journaling edition with a margin over two inches wide for your notes and prayers.</li>
+					<li><strong style="color: var(--color-ink);">Large print:</strong> the <a href="/bibles/lp-set-bible/" style={linkStyle} class="hover:underline">Large Print Bible</a> in 3 volumes, set in 14-point type.</li>
+					<li><strong style="color: var(--color-ink);">Daily reading:</strong> start free. <a href="/read/" style={linkStyle} class="hover:underline">Read online</a>, follow the <a href="/read-the-bible-in-a-year/" style={linkStyle} class="hover:underline">365-day plan</a> and listen to the audio.</li>
+				</ul>
+				<p class="mt-5 text-lg leading-relaxed" style="font-family: var(--font-sans); color: var(--color-ink);">
+					In Divine Voice&trade; Color, the words spoken by our Father show in blue, the words of the Son in red, and the words of the Spirit in purple.
+				</p>
+				<p class="mt-4 text-lg leading-relaxed" style="font-family: var(--font-sans); color: var(--color-muted);">
+					Where other Bibles use &ldquo;God&rdquo; to say what He is, the Father&rsquo;s Heart Bible&trade; uses &ldquo;our Father&rdquo; to show who He has been all along. It is available in {englishEditions} editions and {readCount} languages, in print with delivery to {shipCount} countries, and as an audio Bible in {audioCount} languages. Read or listen free at <a href="/read/" style={linkStyle} class="hover:underline">fathersheartbible.com/read</a>.
+				</p>
 			</div>
 		</section>
 

@@ -27,6 +27,7 @@ import {
 	langSlug,
 	ROSTER_REGIONS,
 	type RosterLanguage,
+	readLangHref,
 	rosterLanguages,
 } from '../data/language-editions';
 import { reachPhrase } from '../data/language-speakers';
@@ -217,7 +218,7 @@ const READ_URL = '/read/';
 // Languages whose /read/<code>/ reader is live (generated list; English lives at /read/). A card
 // gets its "Read it free online" link by code lookup, so a newly live language needs no edit here.
 const liveReadCodes = new Set(readerLanguages.languages.map((x: { code: string }) => x.code));
-const readHref = (code: string) => (code === 'en' ? '/read/' : `/read/${code}/`);
+const readHref = (code: string) => readLangHref(code);
 const CAMPAIGN_URL = '/legacy/';
 // Neutral: the only color between the header and the footer is the three voices and
 // the cover art (Kevin 2026-08-23).
