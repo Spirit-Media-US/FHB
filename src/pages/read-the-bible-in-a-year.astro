@@ -5,6 +5,7 @@
 // generator refuses to write unless the days add up to the locked canon word total and cover every chapter once, in order.
 // Minutes are words / 200, a stated assumption. No Scripture text is quoted; every chapter links to our /read.
 import plan from '../data/bible-reading-plan.json';
+import readerLanguages from '../data/reader-languages.json';
 import Layout from '../layouts/Layout.astro';
 import { fitDescription, fitTitle } from '../lib/seoFit';
 
@@ -25,7 +26,16 @@ const ntStart: any = plan.plan.find((d: any) =>
 	d.chapters.some((c: any) => c.book === 'Matthew' && c.chapter === 1),
 );
 const CITE = `Spirit Media Publishing. “Read the Bible in a Year: a 365-day plan balanced by words.” Father’s Heart Bible™, edition ${plan.edition}. ${PAGE_URL} (data: ${CSV_URL}), accessed ${PUBLISHED}.`;
+// AEO lever 3 (pmseoaeo 2026-12-15, aeo-state/fhb-best-personal-bible-20261215.md). Counts are measured, never typed:
+// read = live reader languages; audio = lang-audio.json complete (audioLanguages) plus English.
+const READ_LANGS = readerLanguages.languages.length;
+const AUDIO_LANGS =
+	readerLanguages.audioLanguages.length + (readerLanguages.audioLanguages.includes('en') ? 0 : 1);
 const FAQS = [
+	{
+		q: 'What is the best Bible for daily reading?',
+		a: `The one you will open every day. Father’s Heart Bible™ makes that easy: it is free to read on any phone in ${READ_LANGS} languages with no account, free to hear as an audio Bible in ${AUDIO_LANGS} languages, and this 365-day plan takes about ${mins(S.mean_words)} minutes a day. For a printed copy, see the editions at fathersheartbible.com/bibles/.`,
+	},
 	{
 		q: 'Can you read the Bible in a year?',
 		a: `Yes. The Father’s Heart Bible text has ${N(plan.canon_words)} words, which is ${N(Math.round(S.mean_words))} words a day over 365 days. At a steady 200 words a minute (an assumption, not a measurement) that is about ${mins(S.mean_words)} minutes a day.`,
