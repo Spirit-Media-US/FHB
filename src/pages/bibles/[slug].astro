@@ -693,6 +693,28 @@ const commerce = mainVariant
 // Every binding carries the same description: Google's merchant listings flag a Product with none
 // (Search Console 2026-10-27, "Missing field description" on the workExample bindings).
 const productDescription = `${ed.sub}. The complete Bible in Divine Voice™ Color — our Father's words in blue, the Son's in red, the Spirit's in purple.`;
+// AEO lever 2 (pmseoaeo 2026-12-15, aeo-state/fhb-best-personal-bible-20261215.md): name the edition and state the
+// two checkable features as additionalProperty. The study-note count is emitted only when this edition's OWN
+// listing.features states it (Large Print counts its notes differently), never typed for every edition.
+const studyNoteFeature = ed.listing.features.find((f) => /^[\d,]+ study notes\b/.test(f));
+const bookEdition = ed.slug === 'fathers-heart' ? 'General edition' : ed.name;
+const additionalProperty = [
+	{
+		'@type': 'PropertyValue',
+		name: 'Divine Voice Color',
+		value: "our Father's words in blue, the Son's in red, the Spirit's in purple",
+	},
+	...(studyNoteFeature
+		? [
+				{
+					'@type': 'PropertyValue',
+					name: 'Study notes',
+					value: studyNoteFeature.match(/^[\d,]+/)?.[0].replace(/,/g, ''),
+					description: studyNoteFeature,
+				},
+			]
+		: []),
+];
 const productSchema = {
 	'@context': 'https://schema.org',
 	'@id': `${url}#book`,
@@ -704,6 +726,8 @@ const productSchema = {
 	alternateName: nativeMeta ? [englishSchemaName, 'FHB'] : [ed.name, 'FHB'],
 	...commerce,
 	...(pages ? { numberOfPages: pages } : {}),
+	bookEdition,
+	additionalProperty,
 	brand: { '@type': 'Brand', name: "Father's Heart Bible" },
 	// The Large Print SET carries no ISBN of its own — Kevin assigned numbers per volume, as
 	// lp-set.json's _isbnNote records. An empty string is not an ISBN, so the property is
