@@ -8,15 +8,11 @@ import readerLanguages from '../../data/reader-languages.json';
 // search, /bibles/<slug>-bible/ the purchase search, /print/ is the order catalog; this hub is the
 // directory between them and links to all three.
 import Layout from '../../layouts/Layout.astro';
+import { type EditionBookInput, editionListBook } from '../../lib/edition-book';
 import { fitDescription, fitTitle } from '../../lib/seoFit';
 import { LIVE_COUNTRIES } from '../../lib/shipCountries';
 
-type Ed = {
-	slug: string;
-	name: string;
-	title: string;
-	kind?: string;
-	listing?: unknown;
+type Ed = EditionBookInput & {
 	hook?: unknown;
 };
 const files = import.meta.glob<{ default: Ed }>('../../data/editions/*.json', { eager: true });
@@ -95,6 +91,10 @@ const collectionSchema = {
 			position: i + 1,
 			name: e.name,
 			url: abs(e),
+			// Each entry typed as the edition's Book (pmseoaeo seo-daily 2026-12-17): name, url, inLanguage,
+			// bookEdition, isbn, offers and additionalProperty from src/lib/edition-book.ts, the SAME functions the
+			// edition page's own Book node is built from; @id joins it to that node.
+			item: editionListBook(e),
 		})),
 	},
 };
