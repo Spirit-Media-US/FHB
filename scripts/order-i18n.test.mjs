@@ -11,7 +11,9 @@ import { LIVE_ORDER_LANGS, ORDER_LANGS, ORDER_STRINGS, orderLangFor, tr, shipsTe
 import { EXPEDITED_DISCLAIMER, FIRST_ORDER_FINE, FIRST_ORDER_LABEL, FIRST_ORDER_PCT } from '../src/lib/order-pricing.ts';
 import { BULK_QUOTE_COPY } from '../src/lib/farBand.ts';
 import { shipsLine, shipsParts, shipsToSentence } from '../src/lib/shipCountries.ts';
-import { tblEdition } from '../src/lib/tbl.mjs';
+import { tblEdition, tblUtm } from '../src/lib/tbl.mjs';
+// a rendered TBL href: carries the FHB referral utm (tblUtm, Kevin L5355); Astro writes the & unescaped
+const tblA = (u) => tblUtm(u);
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'src/data/order-strings');
@@ -123,7 +125,7 @@ for (const [slug, lang] of [['german-bible', 'de'], ['french-bible', 'fr'], ['sp
 		// binding names and links its TBL page
 		if (tblEdition(slug)) {
 			const box = h.slice(h.indexOf('data-tbl-order'), h.indexOf('data-tbl-order') + 6000);
-			assert.ok(box.includes(`href="${tblEdition(slug)}" data-tbl`), 'Buy now -> its TBL page');
+			assert.ok(box.includes(`href="${tblA(tblEdition(slug))}" data-tbl`), 'Buy now -> its TBL page');
 			if (LIVE_ORDER_LANGS.includes(lang)) assert.ok(box.includes(ORDER_STRINGS[lang]['p.paperback']), 'localized binding');
 			if (LIVE_ORDER_LANGS.includes(lang)) assert.ok(box.includes(`>${ORDER_STRINGS[lang]['o.buyNow']}</a>`), 'localized Buy now');
 			assert.match(h, /^<!DOCTYPE html><html lang="en"/);

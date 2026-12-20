@@ -66,3 +66,17 @@ export const isTbl = (href) => {
 	const m = /^(?:https?:)?\/\/(?:www\.)?([^/:?#]+)/i.exec(String(href ?? ''));
 	return Boolean(m && m[1].toLowerCase() === TBL_HOST);
 };
+/** FHB -> TBL referral tag (Kevin 2026-12-20 L5355 "7 need data so we know what to do"): every clickable FHB link INTO
+ *  TBL carries utm_source=fhb&utm_medium=referral so TBL analytics can count FHB-sent visitors. Clickable <a href> ONLY:
+ *  never canonical/hreflang/schema/feeds/_redirects (those keep the bare URL). The locked global nav/footer
+ *  (community/chrome/.navfooter.lock) are NOT tagged here. Non-TBL hrefs pass through unchanged; idempotent. */
+export const TBL_UTM = 'utm_source=fhb&utm_medium=referral';
+export const tblUtm = (href) => {
+	if (!href || !isTbl(href) || /[?&]utm_source=/.test(href)) return href;
+	const i = href.indexOf('#');
+	const [base, hash] = i < 0 ? [href, ''] : [href.slice(0, i), href.slice(i)];
+	return `${base}${base.includes('?') ? '&' : '?'}${TBL_UTM}${hash}`;
+};
+/** the bare URL back (structured data built from a tagged href) */
+export const tblNoUtm = (href) =>
+	typeof href === 'string' ? href.replace(/([?&])utm_source=fhb&utm_medium=referral(&|(?=#)|$)/, (_m, a, b) => (b === '&' ? a : '')).replace(/\?(?=#|$)/, '') : href;

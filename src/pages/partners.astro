@@ -10,6 +10,7 @@ import { readLangHref } from '../data/language-editions';
 import readerLanguages from '../data/reader-languages.json';
 import Layout from '../layouts/Layout.astro';
 import { fitDescription, fitTitle } from '../lib/seoFit';
+import { tblNoUtm } from '../lib/tbl.mjs';
 
 const COPYRIGHT =
 	"Holy Bible, Father's Heart Bible™, copyright © 2026 by Spirit Media Publishing, the imprint of Spirit Media Inc. All rights reserved. https://fathersheartbible.com/";
@@ -96,7 +97,7 @@ const box = 'background: var(--color-surface-lowest, #f5f0e8); border-radius: 8p
             <p class="leading-relaxed mb-3">Website: <a href="https://fathersheartbible.com/" class="hover:underline" style="color: var(--color-brand);">https://fathersheartbible.com/</a>. Link each language edition to its own free online reader:</p>
             <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm">
               {languages.map((l) => (
-                <li><a href={l.href} class="hover:underline" style="color: var(--color-brand);">{l.name}{l.endonym && l.endonym !== l.name ? ` (${l.endonym})` : ''}</a> <code>https://fathersheartbible.com{l.href}</code></li>
+                <li><a href={l.href} class="hover:underline" style="color: var(--color-brand);">{l.name}{l.endonym && l.endonym !== l.name ? ` (${l.endonym})` : ''}</a> <code>{l.href.startsWith('http') ? tblNoUtm(l.href) : `https://fathersheartbible.com${l.href}`}</code></li>
               ))}
             </ul>
             <p class="leading-relaxed mt-3">Every language with its script and ISO code, as a table and as free JSON and CSV: <a href="/translation-progress/" class="hover:underline" style="color: var(--color-brand);">translation progress</a>.</p>

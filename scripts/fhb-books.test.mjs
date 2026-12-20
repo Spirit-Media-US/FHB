@@ -13,7 +13,9 @@
 import surface from '../src/data/books-surface.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { TBL_BOOKS, TBL_ORIGIN, tblBook, tblRedirected } from '../src/lib/tbl.mjs';
+import { TBL_BOOKS, TBL_ORIGIN, tblBook, tblRedirected, tblUtm } from '../src/lib/tbl.mjs';
+// a rendered TBL href: carries the FHB referral utm (tblUtm, Kevin L5355); Astro writes the & unescaped
+const tblA = (u) => tblUtm(u);
 import test from 'node:test';
 import {
 	bibleSaleMetadata,
@@ -305,7 +307,7 @@ test('every live book page has its order form ON the page: per-format price line
 		const html = fs.readFileSync(new URL(`../dist/books/${slug}/index.html`, import.meta.url), 'utf8');
 		// TBL switch-over (src/lib/tbl.mjs): a book with a TBL page is bought there: ONE same-tab "Buy now", no form
 		if (tblBook(slug)) {
-			assert.ok(html.includes(`<a class="bi__buy" href="${tblBook(slug)}" data-tbl`), `${slug}: Buy now -> ${tblBook(slug)}`);
+			assert.ok(html.includes(`<a class="bi__buy" href="${tblA(tblBook(slug))}" data-tbl`), `${slug}: Buy now -> ${tblBook(slug)}`);
 			assert.doesNotMatch(html, /<form id="order"/, `${slug}: no SMP order form beside the TBL link`);
 			assert.doesNotMatch(html, new RegExp(`href="${TBL_ORIGIN}[^"]*"[^>]*target="_blank"`), `${slug}: TBL in the same tab`);
 			continue;
@@ -557,7 +559,7 @@ test('TBL switch-over: /print eBook Buy Direct -> the TBL eBook page (same tab),
 	const html = fs.readFileSync(new URL('../dist/print/index.html', import.meta.url), 'utf8');
 	const box = html.slice(html.indexOf('id="ebook"'), html.indexOf('data-ebook-msg'));
 	if (tblBook('bible-ebook')) {
-		assert.ok(box.includes(`<a href="${tblBook('bible-ebook')}"`) && /data-tbl/.test(box), 'Buy Direct links TBL');
+		assert.ok(box.includes(`<a href="${tblA(tblBook('bible-ebook'))}"`) && /data-tbl/.test(box), 'Buy Direct links TBL');
 		assert.doesNotMatch(box, /data-ebook-buy/, 'no checkout button beside it');
 		assert.doesNotMatch(box, new RegExp(`href="${TBL_ORIGIN}[^"]*"[^>]*target="_blank"`), 'same tab');
 	} else assert.match(box, /data-ebook-buy/, 'switch off: the direct checkout');
@@ -577,7 +579,7 @@ test('TBL switch-over: /print audiobook Buy from SMP -> the TBL audiobook page, 
 	const box = html.slice(at, html.indexOf('Listen free, chapter by chapter', at));
 	if (tblBook('bible-audiobook')) {
 		assert.equal(tblBook('bible-audiobook'), `${TBL_ORIGIN}/books/fathers-heart-bible-audiobook`);
-		assert.ok(box.includes(`<a href="${tblBook('bible-audiobook')}"`) && /data-tbl/.test(box), 'Buy from SMP links TBL');
+		assert.ok(box.includes(`<a href="${tblA(tblBook('bible-audiobook'))}"`) && /data-tbl/.test(box), 'Buy from SMP links TBL');
 		assert.match(box, /Buy from SMP/, 'the own-sale button reads Buy from SMP');
 		assert.match(box, /\$24\.99/, 'price $24.99 (L3175)');
 		assert.doesNotMatch(box, new RegExp(`href="${TBL_ORIGIN}[^"]*"[^>]*target="_blank"`), 'same tab');

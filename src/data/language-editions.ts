@@ -28,6 +28,8 @@
 // DELIVERED case PDF (md5-matched to the submission set) by
 // projects/fhb-lang-covers/cards/build_lang_cards.py — the same house renderer as every
 // other /print card.
+
+import { tblUtm } from '../lib/tbl.mjs';
 import registry from './edition-registry.json' with { type: 'json' };
 import roster from './language-roster.json' with { type: 'json' };
 import readerLanguages from './reader-languages.json' with { type: 'json' };
@@ -38,9 +40,13 @@ import readerLanguages from './reader-languages.json' with { type: 'json' };
 const MOVED_READ = new Set<string>((readerLanguages as { moved?: string[] }).moved ?? []);
 const FHB_SITE = 'https://fathersheartbible.com';
 /** A language's reader home: '/read/' for English, TBL's URL for a moved language, else /read/<code>/.
- *  `absolute` = full FHB URL (structured data, feeds). */
+ *  `absolute` = full FHB URL (structured data, feeds). A clickable (non-absolute) TBL link carries the FHB referral
+ *  utm (src/lib/tbl.mjs tblUtm, Kevin L5355); the absolute form stays bare for schema/feeds. */
 export const readLangHref = (code: string, absolute = false): string => {
-	if (MOVED_READ.has(code)) return `https://thebelieverslibrary.com/read/${code}/`;
+	if (MOVED_READ.has(code)) {
+		const tbl = `https://thebelieverslibrary.com/read/${code}/`;
+		return absolute ? tbl : tblUtm(tbl);
+	}
 	const p = code === 'en' ? '/read/' : `/read/${code}/`;
 	return absolute ? `${FHB_SITE}${p}` : p;
 };
