@@ -5,6 +5,7 @@ import readerEntryLinks from '../data/reader-entry-links.json' with { type: 'jso
 import readerLanguages from '../data/reader-languages.json' with { type: 'json' };
 import { previewsForLanguages } from '../data/translation-previews';
 import Layout from '../layouts/Layout.astro';
+import { tblUtm } from '../lib/tbl.mjs';
 // CountryBible — reusable template for the /bible-in/<country> hub.
 // Each country page (src/pages/bible-in/<slug>.astro) supplies a data object;
 // this component renders the full SEO/AEO layout: hero (flag + country colors),
@@ -646,7 +647,7 @@ const jsonLd = [collectionSchema, breadcrumbSchema, faqSchema, versesItemList];
 										<span class="ml-2 text-sm" style="font-family: var(--font-sans); color: var(--color-muted);">{l.speakers} speakers</span>
 										{l.readHref ? (
 											<span class="block mt-0.5 text-sm" style="font-family: var(--font-sans); color: var(--color-muted);">
-												all 66 books &mdash; <a href={l.readHref} style="color: var(--color-brand);" class="hover:underline">read free online</a>
+												all 66 books &mdash; <a href={tblUtm(l.readHref)} style="color: var(--color-brand);" class="hover:underline">read free online</a>
 												{l.printHref && <Fragment> &middot; <a href={l.printHref} style="color: var(--color-brand);" class="hover:underline">in print</a></Fragment>}
 											</span>
 										) : (
@@ -657,7 +658,7 @@ const jsonLd = [collectionSchema, breadcrumbSchema, faqSchema, versesItemList];
 										{l.entryLinks.length > 0 && (
 											<span class="block mt-0.5 text-sm" style="font-family: var(--font-sans); color: var(--color-muted);" lang={l.code}>
 												{l.entryLinks.map((e, i) => (
-													<Fragment>{i > 0 && ' · '}<a href={e.href} style="color: var(--color-brand);" class="hover:underline">{e.label}</a></Fragment>
+													<Fragment>{i > 0 && ' · '}<a href={tblUtm(e.href)} style="color: var(--color-brand);" class="hover:underline">{e.label}</a></Fragment>
 												))}
 											</span>
 										)}

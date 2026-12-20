@@ -8,6 +8,7 @@
 // store links from digital-listings.json. What IS typed here is the generic search phrase for
 // each audience edition ("Bible for men") and the audience page that goes with it.
 import { FIRST_ORDER_PCT } from '../lib/order-pricing';
+import { tblNoUtm } from '../lib/tbl.mjs';
 import digital from './digital-listings-public';
 import { dvcEditions } from './dvc-editions';
 import {
@@ -231,7 +232,8 @@ export const hubs: WayLink[] = [
 ];
 
 // ── JSON-LD that mirrors the blocks above ──────────────────────────────────────────────
-const abs = (href: string) => (href.startsWith('http') ? href : `${SITE}${href}`);
+// structured data keeps the bare TBL URL (the clickable readHref carries the FHB referral utm, src/lib/tbl.mjs)
+const abs = (href: string) => (href.startsWith('http') ? tblNoUtm(href) : `${SITE}${href}`);
 
 /** The translation entity defined in full on /the-fathers-heart-bible/. */
 export const BOOK_ID = `${SITE}/#book`;

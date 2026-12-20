@@ -6,6 +6,7 @@
 // (endpoints under src/pages/data/, same rows). No per-language launch date is recorded in the sources, so none is shown.
 import Layout from '../layouts/Layout.astro';
 import { fitDescription, fitTitle } from '../lib/seoFit';
+import { tblUtm } from '../lib/tbl.mjs';
 import {
 	CSV_URL,
 	counts,
@@ -126,7 +127,7 @@ const LINK = 'color: var(--color-brand);';
 									<td>{r.script}</td>
 									<td><code>{r.code}</code></td>
 									<td>{r.status}</td>
-									<td>{r.read_url ? <a href={r.read_url.replace('https://fathersheartbible.com', '')} style={LINK} class="hover:underline" aria-label={`Read Father’s Heart Bible in ${r.name}`}>Read</a> : <span aria-label="Not yet available">&mdash;</span>}</td>
+									<td>{r.read_url ? <a href={tblUtm(r.read_url.replace('https://fathersheartbible.com', ''))} style={LINK} class="hover:underline" aria-label={`Read Father’s Heart Bible in ${r.name}`}>Read</a> : <span aria-label="Not yet available">&mdash;</span>}</td>
 								</tr>
 							))}
 						</tbody>

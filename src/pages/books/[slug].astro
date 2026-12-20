@@ -32,7 +32,7 @@ import { merchantReturnPolicy } from '../../lib/merchantReturnPolicy';
 import { FIRST_ORDER_PCT, isDiscountExempt } from '../../lib/order-pricing';
 import { LIVE_COUNTRIES } from '../../lib/shipCountries';
 import { EBOOK_SKUS, ebookForBook } from '../../lib/storeEngine';
-import { tblBook } from '../../lib/tbl.mjs';
+import { tblBook, tblUtm } from '../../lib/tbl.mjs';
 
 type Format = {
 	sku: string;
@@ -363,7 +363,7 @@ const faqLd = faq.length
 				<div class="mx-auto max-w-xl px-4">
 					<div id="order" class="bi__order">
 						{formats.map((f) => <p class="bi__price">{f.format} {money(f.list_cents)}</p>)}
-						<a class="bi__buy" href={tblHref} data-tbl>Buy now</a>
+						<a class="bi__buy" href={tblUtm(tblHref)} data-tbl>Buy now</a>
 					</div>
 				</div>
 			</section>
