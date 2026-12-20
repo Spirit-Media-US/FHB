@@ -19,7 +19,7 @@ import { CATALOG_CATEGORIES, catalogPrices, catalogRows } from '../data/print-ca
 import { PRINT_TIERS } from '../data/print-tiers';
 import { handlingTable } from '../lib/marginGuard';
 import { FIRST_ORDER_PCT } from '../lib/order-pricing';
-import { formatCount, ORDER_STRINGS, tr } from '../lib/orderStrings';
+import { ORDER_STRINGS, shipsCountText, tr } from '../lib/orderStrings';
 import { LIVE_COUNTRIES, shipsLine, shipsParts, shipsToSentence } from '../lib/shipCountries';
 import BiblesBooksToggle from './BiblesBooksToggle.astro';
 import MailtoLink from './MailtoLink.astro';
@@ -80,7 +80,7 @@ const config = JSON.stringify({
 					</div>
 				</section>
 			))}
-			<ShipsDisclosure cls="cat__more" full={`${shipsLine()} ${shipsToSentence()}`} summary={tr(ORDER_STRINGS.en, 'o.shipsSummary', { n: formatCount('en', LIVE_COUNTRIES.length) })} ships={JSON.stringify(shipsParts())} n={LIVE_COUNTRIES.length} />
+			<ShipsDisclosure cls="cat__more" full={`${shipsLine()} ${shipsToSentence()}`} summary={tr(ORDER_STRINGS.en, 'o.shipsSummary', { n: shipsCountText('en', LIVE_COUNTRIES.length) })} ships={JSON.stringify(shipsParts())} n={LIVE_COUNTRIES.length} />
 			<p class="cat__more"><span data-t="c.need500">Need 500 or more?</span> <MailtoLink email="hello@spiritmediapublishing.com" subject="FHB bulk order (500+)" data-t="c.contact">Contact us</MailtoLink>.</p>
 		</div>
 
