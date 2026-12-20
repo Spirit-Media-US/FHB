@@ -1,5 +1,6 @@
 ---
 import { SMP_PHONE, SMP_PHONE_TEL } from '../lib/contact';
+import { shipsCountText } from '../lib/orderStrings';
 import { destHtml, SISTER_HOST } from '../lib/xsite';
 // THE ORDER AREA ON AN FHB BOOK PAGE (/books/<slug>/#order) — the SAME area as the SMP book page (Kevin 2026-11-14:
 // Who Am I? + Beloved Identity "same content but on 2 different sites"; RIAB is the standard), in FHB's colours,
@@ -51,7 +52,7 @@ const n = countries.length;
 const names = countries.map((c) => c.name).sort((a, b) => a.localeCompare(b, 'en'));
 const shipLine =
 	n > 1
-		? `Free standard shipping to ${n} countries`
+		? `Free standard shipping to ${shipsCountText('en', n)} countries`
 		: `Free standard shipping in the ${names[0] ?? 'United States'}`;
 // ONE-LINE SWITCH (15% wording): it follows the engine. When the engine lets books take the first-order discount,
 // firstOrder is true and the offer line, the per-row first-order price and the summary line appear by themselves.

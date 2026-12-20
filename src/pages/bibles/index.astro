@@ -9,6 +9,7 @@ import readerLanguages from '../../data/reader-languages.json';
 // directory between them and links to all three.
 import Layout from '../../layouts/Layout.astro';
 import { type EditionBookInput, editionListBook } from '../../lib/edition-book';
+import { shipsCountText } from '../../lib/orderStrings';
 import { fitDescription, fitTitle } from '../../lib/seoFit';
 import { LIVE_COUNTRIES } from '../../lib/shipCountries';
 
@@ -49,7 +50,7 @@ const englishEditions =
 	general.length + journaling.length + audience.length + (large.length ? 1 : 0);
 const audioCount =
 	readerLanguages.audioLanguages.length + (readerLanguages.audioLanguages.includes('en') ? 0 : 1);
-const shipCount = LIVE_COUNTRIES.length;
+const shipCount = shipsCountText('en', LIVE_COUNTRIES.length);
 const BEST_UPDATED = '2026-12-15';
 const PAGE_URL = 'https://fathersheartbible.com/bibles/';
 const hrefFor = (e: Ed) => `/bibles/${e.slug}-bible/`;
