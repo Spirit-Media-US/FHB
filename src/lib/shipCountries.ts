@@ -1,7 +1,7 @@
 // ONE shipping-country list (src/data/ship-countries.json) drives checkout, JSON-LD, the Merchant
 // feed and the visible "ships to" copy (unit 2js, Kevin 2026-11-08). Imported, never retyped.
 // Only `live` rows are exported for output; `pending` is exposed solely for the guard test.
-import raw from '../data/ship-countries.json';
+import raw from '../data/ship-countries.json' with { type: 'json' };
 import { EXPEDITED_DISCLAIMER } from './order-pricing.ts';
 
 export interface ShipCountry {
@@ -70,8 +70,7 @@ export interface Forwarder {
 	first_order: boolean;
 	scope: ForwarderScope;
 	source: string;
-	/** MEASURED landed USD per SKU (print + ship) x (1 + sales tax). A single-volume Bible absent here takes the route's dearest
-	 *  measured Bible of its binding (marginGuard.forwarderBibleUsd, Kevin 2026-11-15 one engine rule); an unmeasured set is refused;
+	/** MEASURED landed USD per SKU (print + ship) x (1 + sales tax). A Bible SKU absent here is refused (fail closed);
 	 *  a book absent here is MODELLED (marginGuard.forwarderLandedUsd: US print model + ship_usd, x (1 + sales_tax_rate)). */
 	landed_usd: Record<string, number>;
 }
