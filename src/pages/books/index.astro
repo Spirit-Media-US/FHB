@@ -17,7 +17,7 @@ type Book = {
 	subtitle?: string;
 	full_title: string;
 	author: { name: string };
-	short: string;
+	short?: string;
 	who_for: string[];
 	cover: { w600: string; w300: string; width: number; height: number; alt: string; jpg: string };
 	formats: { format: string; list_cents: number; isbn: string }[];
@@ -93,8 +93,8 @@ const bookPriceLine = (skus: string[]) =>
 								<h2 class="bks__title"><a href={`/books/${b.slug}/`}>{b.title}</a></h2>
 								{b.subtitle && <p class="bks__sub">{b.subtitle}</p>}
 								<p class="bks__by">By {b.author.name}</p>
-								<p class="bks__short">{b.short}</p>
-								<p class="bks__price">{bookPriceLine(b.formats)}</p>
+								{b.short && <p class="bks__short">{b.short}</p>}
+								<p class="bks__price">{b.formats.length ? bookPriceLine(b.formats) : 'Coming soon'}</p>
 								<a href={`/books/${b.slug}/`} class="bks__link">Full details &rarr;</a>
 							</div>
 						</article>
