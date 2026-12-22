@@ -20,6 +20,8 @@ export const TBL_HOST = new URL(TBL_ORIGIN).host;
 export const TBL_BOOKS = {
 	'who-am-i': 'who-am-i',
 	'beloved-identity': 'beloved-identity',
+	// George La Du (Kevin 2026-12-22 "Make sure they get listed there and on TBL"): listed from data/books-smp-owned.json
+	'beloved-daily': 'beloved-daily',
 	// The FHB eBook: TBL sells it itself from 2026-11-27 (community: the tbl_ebook path, delivered in My Library; kevin
 	// seat 2026-11-26 23:42Z, L3147). SHIP ORDER: community first. History below.
 	'bible-ebook': 'fathers-heart-bible-regular-print?f=ebook',
