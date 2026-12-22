@@ -2,15 +2,17 @@
 // ONE list (src/data/ship-countries.json) must drive checkout, JSON-LD, the Merchant feed and
 // visible copy, and no PENDING country may reach any of them. Output checks read dist/ (run after
 // `astro build` + gen-merchant-feed).
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {
+const {
 	LIVE_COUNTRIES, PENDING_COUNTRIES, SHIP_CODES, checkoutShippingForm, countryFor, validateRow,
 	shippingDetailsForOffers, shipsLine,
-} from '../src/lib/shipCountries.ts';
-import { merchantReturnPolicy } from '../src/lib/merchantReturnPolicy.ts';
+} = await import('../src/lib/shipCountries.ts');
+const { merchantReturnPolicy } = await import('../src/lib/merchantReturnPolicy.ts');
 
 const allPending = PENDING_COUNTRIES.map((c) => c.code);
 // A pending row named in `liveWave` is live (promoted at runtime); the rest are WAITING.

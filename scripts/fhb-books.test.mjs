@@ -10,20 +10,22 @@
 // 2026-11-10), Stripe book-sale metadata for author reporting (title, ISBN, format, country, date, net), and
 // fail-closed abroad until its own landed cost is measured. Also the catalogue contract.
 
-import surface from '../src/data/books-surface.json' with { type: 'json' };
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
+const surface = (await import('../src/data/books-surface.json')).default;
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { TBL_BOOKS, TBL_ORIGIN, tblBook, tblRedirected, tblUtm } from '../src/lib/tbl.mjs';
 // a rendered TBL href: carries the FHB referral utm (tblUtm, Kevin L5355); Astro writes the & unescaped
 const tblA = (u) => tblUtm(u);
 import test from 'node:test';
-import {
+const {
 	bibleSaleMetadata,
 	bibleSkuIsbn,
 	bookSaleMetadata,
 	onRequestPost,
-} from './lib/dvc-checkout-harness.ts';
-import { BOOK_SKUS, DISCOUNT_EXEMPT } from '../src/lib/order-pricing.ts';
+} = await import('./lib/dvc-checkout-harness.ts');
+const { BOOK_SKUS, DISCOUNT_EXEMPT } = await import('../src/lib/order-pricing.ts');
 
 const cat = JSON.parse(fs.readFileSync(new URL('../src/data/books.json', import.meta.url), 'utf8'));
 const SKU = JSON.parse(

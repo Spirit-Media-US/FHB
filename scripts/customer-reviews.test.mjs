@@ -1,13 +1,15 @@
 // node --test scripts/customer-reviews.test.mjs   (unit 2qy, Google Customer Reviews opt-in)
 // No test-mode Stripe exists in this repo and a real order is never placed, so /order is exercised by
 // bundling functions/order.ts and feeding it recorded/mocked Checkout Session objects through a stubbed fetch.
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { addBusinessDays, buildOptIn, optInSnippet, GCR_MERCHANT_ID } from '../src/lib/customerReviews.ts';
+const { addBusinessDays, buildOptIn, optInSnippet, GCR_MERCHANT_ID } = await import('../src/lib/customerReviews.ts');
 
 const T = Date.UTC(2026, 10, 10, 21, 0, 0) / 1000; // Tue 2026-11-10 21:00Z
 const sess = (o = {}) => ({
