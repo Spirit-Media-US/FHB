@@ -1,5 +1,5 @@
 {
-	"_about": "Father's Heart books whose store record SMP owns (book-skus.json owner_site 'smp', with their own live SMP book page), listed on FHB /books/ beside src/data/books.json (Kevin 2026-12-22 ~20:35Z: \"George's books will ALL be Father's Heart Books. Make sure they get listed there and on TBL\"). They are NOT rows in books.json because that file is the synced store-engine copy (master = SMP src/store-engine/data/books.json) and SMP takes every title in it OFF its own site and merchant feed. Same card fields as books.json. Each slug needs a live TBL page: add it to TBL_BOOKS (src/lib/tbl.mjs) and public/_redirects. List a book only when it is on sale; its price comes from book-skus.json.",
+	"_about": "Father's Heart books whose store record SMP owns (book-skus.json owner_site 'smp', with their own live SMP book page), listed on FHB /books/ beside src/data/books.json (Kevin 2026-12-22 ~20:35Z: \"George's books will ALL be Father's Heart Books. Make sure they get listed there and on TBL\"). They are NOT rows in books.json because that file is the synced store-engine copy (master = SMP src/store-engine/data/books.json) and SMP takes every title in it OFF its own site and merchant feed. Same card fields as books.json. Each slug needs a live TBL page: add it to TBL_BOOKS (src/lib/tbl.mjs) and public/_redirects. The price comes from book-skus.json; a book not on sale yet has formats [] and its card reads \"Coming soon\" (no short = no description line). Its TBL page must answer 200 before it is listed.",
 	"books": [
 		{
 			"slug": "beloved-daily",
@@ -27,6 +27,217 @@
 			},
 			"formats": ["beloved-daily-pb", "beloved-daily-ebook"],
 			"_source": "title, subtitle, short, who_for verbatim from SMP src/data/books/shipset-v2.json beloved-daily.book; cover = SMP cover-sized.json"
+		},
+		{
+			"slug": "outrageously-loved",
+			"order": 4,
+			"title": "Outrageously Loved",
+			"subtitle": "Meet the Father Jesus Came to Show You",
+			"full_title": "Outrageously Loved: Meet the Father Jesus Came to Show You",
+			"author": {
+				"name": "George La Du"
+			},
+			"short": "You have a Father in heaven who is outrageously in love with you.",
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/outrageously-loved-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/outrageously-loved-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/outrageously-loved-300.webp",
+				"width": 320,
+				"height": 485,
+				"alt": "Cover of Outrageously Loved by George La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover; short = last sentence, verbatim, of the live SMP short (shipset-v2.json)"
+		},
+		{
+			"slug": "intimacy-with-our-father",
+			"order": 5,
+			"title": "Intimacy With Our Father",
+			"subtitle": "A Four-Week Journey for Small Groups",
+			"full_title": "Intimacy With Our Father: A Four-Week Journey for Small Groups",
+			"author": {
+				"name": "George La Du"
+			},
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/intimacy-with-our-father-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/intimacy-with-our-father-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/intimacy-with-our-father-300.webp",
+				"width": 320,
+				"height": 480,
+				"alt": "Cover of Intimacy With Our Father by George La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover"
+		},
+		{
+			"slug": "sharing-my-faith",
+			"order": 6,
+			"title": "Sharing My Faith",
+			"subtitle": "A Four-Week Evangelism Workbook for Introducing People to the Father's Heart",
+			"full_title": "Sharing My Faith: A Four-Week Evangelism Workbook for Introducing People to the Father's Heart",
+			"author": {
+				"name": "George La Du"
+			},
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/sharing-my-faith-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/sharing-my-faith-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/sharing-my-faith-300.webp",
+				"width": 320,
+				"height": 414,
+				"alt": "Cover of Sharing My Faith by George La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover"
+		},
+		{
+			"slug": "waltzing-through-life",
+			"order": 7,
+			"title": "Waltzing Through Life",
+			"subtitle": "From Side by Side to Face-to-Face in Covenant Marriage",
+			"full_title": "Waltzing Through Life: From Side by Side to Face-to-Face in Covenant Marriage",
+			"author": {
+				"name": "George and Randi La Du"
+			},
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/waltzing-through-life-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/waltzing-through-life-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/waltzing-through-life-300.webp",
+				"width": 320,
+				"height": 414,
+				"alt": "Cover of Waltzing Through Life by George and Randi La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover"
+		},
+		{
+			"slug": "imparting-the-fathers-love",
+			"order": 8,
+			"title": "Imparting the Father's Love",
+			"subtitle": "Healing the Father Wound Through Our Heavenly Father's Love",
+			"full_title": "Imparting the Father's Love: Healing the Father Wound Through Our Heavenly Father's Love",
+			"author": {
+				"name": "George La Du"
+			},
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/imparting-the-fathers-love-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/imparting-the-fathers-love-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/imparting-the-fathers-love-300.webp",
+				"width": 320,
+				"height": 495,
+				"alt": "Cover of Imparting the Father's Love by George La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover"
+		},
+		{
+			"slug": "the-greatest-love-story",
+			"order": 9,
+			"title": "The Greatest Love Story",
+			"subtitle": "Our Father's Love for You and Why You Were Born",
+			"full_title": "The Greatest Love Story: Our Father's Love for You and Why You Were Born",
+			"author": {
+				"name": "George La Du"
+			},
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/the-greatest-love-story-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/the-greatest-love-story-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/the-greatest-love-story-300.webp",
+				"width": 320,
+				"height": 503,
+				"alt": "Cover of The Greatest Love Story by George La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover"
+		},
+		{
+			"slug": "the-beloved",
+			"order": 10,
+			"title": "The Beloved",
+			"subtitle": "From a Good Servant to a Beloved Son",
+			"full_title": "The Beloved: From a Good Servant to a Beloved Son",
+			"author": {
+				"name": "George La Du"
+			},
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/the-beloved-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/the-beloved-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/the-beloved-300.webp",
+				"width": 320,
+				"height": 480,
+				"alt": "Cover of The Beloved by George La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover"
+		},
+		{
+			"slug": "the-identity-project",
+			"order": 11,
+			"title": "The Identity Project",
+			"subtitle": "Helping Kingdom Leaders Unleash Their God-Given Identity",
+			"full_title": "The Identity Project: Helping Kingdom Leaders Unleash Their God-Given Identity",
+			"author": {
+				"name": "George La Du"
+			},
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/the-identity-project-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/the-identity-project-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/the-identity-project-300.webp",
+				"width": 320,
+				"height": 483,
+				"alt": "Cover of The Identity Project by George La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover"
+		},
+		{
+			"slug": "sons-not-orphans",
+			"order": 12,
+			"title": "Sons, Not Orphans",
+			"subtitle": "Identity Based on Your Heavenly Father's Desire for You",
+			"full_title": "Sons, Not Orphans: Identity Based on Your Heavenly Father's Desire for You",
+			"author": {
+				"name": "George La Du"
+			},
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/sons-not-orphans-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/sons-not-orphans-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/sons-not-orphans-300.webp",
+				"width": 320,
+				"height": 480,
+				"alt": "Cover of Sons, Not Orphans by George La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover"
+		},
+		{
+			"slug": "marketplace-apostle",
+			"order": 13,
+			"title": "Marketplace Apostle",
+			"subtitle": "Called to Kingdom Business for Such a Time as This",
+			"full_title": "Marketplace Apostle: Called to Kingdom Business for Such a Time as This",
+			"author": {
+				"name": "George La Du"
+			},
+			"who_for": [],
+			"cover": {
+				"jpg": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/marketplace-apostle-1200.jpg",
+				"w600": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/marketplace-apostle-600.webp",
+				"w300": "https://assets.spiritmediapublishing.com/spirit-media-publishing/covers/marketplace-apostle-300.webp",
+				"width": 320,
+				"height": 495,
+				"alt": "Cover of Marketplace Apostle by George La Du"
+			},
+			"formats": [],
+			"_source": "title, subtitle, author = approved cover"
 		}
 	]
 }
