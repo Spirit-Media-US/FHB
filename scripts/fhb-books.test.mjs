@@ -613,7 +613,7 @@ test('TBL switch-over: /books/<slug> 301 -> its TBL page, one hop, not in sitema
 });
 
 // Father's Heart books SMP owns (src/data/books-smp-owned.json; George La Du, Kevin 2026-12-22): on /books/ with the same
-// card, sold today by the engine at the engine's price, and bought on TBL. Never also a books.json row (the synced copy).
+// card, at the engine's price when it has SKUs, else "Coming soon", and bought on TBL. Never also a books.json row (the synced copy).
 test('SMP-owned Father Heart books: carded on /books/, on sale in the engine, bought on TBL', () => {
 	const own = JSON.parse(fs.readFileSync(new URL('../src/data/books-smp-owned.json', import.meta.url), 'utf8')).books;
 	const reg = JSON.parse(fs.readFileSync(new URL('../src/data/book-skus.json', import.meta.url), 'utf8'));
@@ -627,6 +627,14 @@ test('SMP-owned Father Heart books: carded on /books/, on sale in the engine, bo
 			assert.ok(r && r.book === b.slug && r.owner_site === 'smp', `${sku}: not an SMP-owned row on sale`);
 			if (html) assert.ok(html.includes(`${r.format} $${(r.list_cents / 100).toFixed(2)}`), `${sku}: price on the card`);
 		}
-		if (html) assert.ok(html.includes(`href="/books/${b.slug}/"`), `${b.slug}: card on /books/`);
+		if (!html) continue;
+		const cards = html.split('<article').filter((c) => c.includes(`href="/books/${b.slug}/"`));
+		assert.equal(cards.length, 1, `${b.slug}: one card on /books/`);
+		const card = cards[0].slice(0, cards[0].indexOf('</article>'));
+		// not on sale yet (no SKUs): "Coming soon" where the price goes, never a price; on sale: never "Coming soon"
+		assert.equal(card.includes('Coming soon'), b.formats.length === 0, `${b.slug}: Coming soon only without SKUs`);
+		if (!b.formats.length) assert.doesNotMatch(card, /\$\d/, `${b.slug}: no price before it is on sale`);
+		assert.doesNotMatch(card, /undefined|bks__short[^>]*>\s*</, `${b.slug}: no empty or undefined line`);
 	}
+	if (html) assert.doesNotMatch(html, /"@type":"Offer"|"price"/, 'no offer in the /books/ JSON-LD');
 });

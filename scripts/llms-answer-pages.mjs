@@ -258,7 +258,7 @@ export function collect(root = process.cwd()) {
 				label: t.label,
 				entries: [
 					...idxEntry,
-					...rows.map((b) => ({ url: `/books/${b.slug}/`, slug: b.slug, title: b.full_title, description: b.short })),
+					...rows.map((b) => ({ url: `/books/${b.slug}/`, slug: b.slug, title: b.full_title, description: b.short ?? `By ${b.author.name}. Coming soon.` })),
 				],
 			});
 			continue;

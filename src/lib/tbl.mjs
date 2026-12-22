@@ -22,6 +22,16 @@ export const TBL_BOOKS = {
 	'beloved-identity': 'beloved-identity',
 	// George La Du (Kevin 2026-12-22 "Make sure they get listed there and on TBL"): listed from data/books-smp-owned.json
 	'beloved-daily': 'beloved-daily',
+	'outrageously-loved': 'outrageously-loved',
+	'intimacy-with-our-father': 'intimacy-with-our-father',
+	'sharing-my-faith': 'sharing-my-faith',
+	'waltzing-through-life': 'waltzing-through-life',
+	'imparting-the-fathers-love': 'imparting-the-fathers-love',
+	'the-greatest-love-story': 'the-greatest-love-story',
+	'the-beloved': 'the-beloved',
+	'the-identity-project': 'the-identity-project',
+	'sons-not-orphans': 'sons-not-orphans',
+	'marketplace-apostle': 'marketplace-apostle',
 	// The FHB eBook: TBL sells it itself from 2026-11-27 (community: the tbl_ebook path, delivered in My Library; kevin
 	// seat 2026-11-26 23:42Z, L3147). SHIP ORDER: community first. History below.
 	'bible-ebook': 'fathers-heart-bible-regular-print?f=ebook',
