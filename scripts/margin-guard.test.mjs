@@ -1,10 +1,12 @@
 // node --test scripts/margin-guard.test.mjs   (unit 2jz)
 // Margin floor, now the BACKSTOP behind the sized International handling fee (2kj): a discount that
 // would push net per copy under the floor even with the fee is dropped, never the sale.
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import raw from '../src/data/ship-countries.json' with { type: 'json' };
-import { MIN_NET_USD, MIN_NET_FAR_USD, marginCheck, netPerItemUsd, volumesFor } from '../src/lib/marginGuard.ts';
+const raw = (await import('../src/data/ship-countries.json')).default;
+const { MIN_NET_USD, MIN_NET_FAR_USD, marginCheck, netPerItemUsd, volumesFor } = await import('../src/lib/marginGuard.ts');
 
 // Pending countries are never read by checkout, so the pure guard is exercised on ALL rows.
 const ROWS = [...raw.live, ...raw.pending];

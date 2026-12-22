@@ -81,6 +81,15 @@ export function formatCount(lang: string, n: number): string {
 	}
 }
 
+/** The ships-to count as CLAIMED in copy (Kevin 2026-12-20 L5355 "6 over 220"): "over 220" in English, "220+" in
+ *  other languages, from the LIVE count rounded down to a ten it really exceeds (222 -> 220), so the claim stays true
+ *  as countries are added. 10 or fewer = the exact number. */
+export function shipsCountText(lang: string, n: number): string {
+	if (!(n > 10)) return formatCount(lang, n);
+	const floor = Math.floor((n - 1) / 10) * 10;
+	return lang === 'en' ? `over ${floor}` : `${formatCount(lang, floor)}+`;
+}
+
 /** A displayed USD price in the page's language (we charge USD; only the formatting localizes).
  *  English is pinned to en-US so it reads exactly "$34.00". */
 export function formatUsd(lang: string, cents: number): string {
@@ -156,7 +165,7 @@ export function applyLang(
 		el.textContent = shipsText(lang, s, JSON.parse(el.dataset.ships as string) as ShipsParts);
 	for (const el of root.querySelectorAll<HTMLElement>('[data-ships-n]'))
 		el.textContent = tr(s, 'o.shipsSummary', {
-			n: formatCount(lang, Number(el.dataset.shipsN)),
+			n: shipsCountText(lang, Number(el.dataset.shipsN)),
 		});
 	for (const o of root.querySelectorAll<HTMLOptionElement>('select[data-country] option'))
 		o.textContent = regionName(lang, o.value);

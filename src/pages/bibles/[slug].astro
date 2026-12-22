@@ -11,9 +11,10 @@ import coverColors from '../../data/cover-colors.json';
 import frontmatter from '../../data/editions/frontmatter.json';
 import shared from '../../data/editions/shared.json';
 import googleBooks from '../../data/google-books-listings.json';
-import isbnList from '../../data/isbn-list.json';
-import { langSlug, orderableLanguages } from '../../data/language-editions';
-import { catalogRows } from '../../data/print-catalog';
+// Kept as direct imports (their exports are used via src/lib/edition-book.ts): Astro orders a page's CSS by
+// its import graph, and dropping these two edges moved the shared order-form stylesheet after the chrome's.
+import '../../data/language-editions';
+import '../../data/print-catalog';
 import readerEntry from '../../data/reader-entry-links.json';
 import readerLanguages from '../../data/reader-languages.json';
 import youversion from '../../data/youversion-versions.json';
@@ -37,17 +38,32 @@ import youversion from '../../data/youversion-versions.json';
 //   src/data/editions/frontmatter.json — extracted from the shipping interiors: the audience
 //                                     page and the three pillar pages. Read, never retyped.
 import Layout from '../../layouts/Layout.astro';
-import { alternatesFrom, bcp47 } from '../../lib/bibles-hreflang.mjs';
+import { alternatesFrom } from '../../lib/bibles-hreflang.mjs';
+import {
+	BIND,
+	type EditionVariant,
+	editionBookFacts,
+	editionIsbnPair,
+	editionIsPreorder,
+	editionMainVariant,
+	editionOfferFor,
+	editionOrder,
+	editionSchemaNames,
+	editionVariants,
+} from '../../lib/edition-book';
 import { faqTokenValues, fillFaqTokens } from '../../lib/faq-tokens.mjs';
-import { FHB_ORG_ID } from '../../lib/fhb-org';
-import { shippingDetailsFor } from '../../lib/marginGuard';
-import { merchantReturnPolicy } from '../../lib/merchantReturnPolicy';
 import { FIRST_ORDER_PCT, firstOrderUnit } from '../../lib/order-pricing';
-import { formatUsd, ORDER_STRINGS, orderLangFor, tr as trOrder } from '../../lib/orderStrings';
+import {
+	formatUsd,
+	ORDER_STRINGS,
+	orderLangFor,
+	shipsCountText,
+	tr as trOrder,
+} from '../../lib/orderStrings';
 import { fitDescription, fitTitle } from '../../lib/seoFit';
 import { LIVE_COUNTRIES } from '../../lib/shipCountries';
 import { shipsOnPublication } from '../../lib/storeEngine';
-import { tblEdition } from '../../lib/tbl.mjs';
+import { tblEdition, tblUtm } from '../../lib/tbl.mjs';
 
 const ASSETS = 'https://assets.spiritmediapublishing.com/FHB/print';
 const READ_URL = 'https://fathersheartbible.com/read/';
@@ -208,8 +224,8 @@ const coverImageObject = {
 // /print's rows and dvc-checkout.ts use: lang-<code> for a language, the slug itself for an
 // audience or Large Print edition, and the three cover colours for the General edition, whose
 // page sells "Charcoal, Plum or White". A page with no catalog row FAILS THE BUILD: an edition
-// page that cannot be ordered is the defect this replaced.
-const langEd = isLang ? orderableLanguages.find((l) => langSlug(l) === ed.slug) : undefined;
+// page that cannot be ordered is the defect this replaced. (src/lib/edition-book.ts, shared with /bibles/.)
+const { langEd, orderIds, reserveOnly, orderRows } = editionOrder(ed);
 // Chapters of THIS language to read free (full-site audit M6): the page passes its
 // trust to the language's own chapters, and their native book names make each edition
 // page its own text rather than a 53%-shared template (M8). Generated, live-guarded.
@@ -220,14 +236,6 @@ const entryLinks: { href: string; label: string }[] = isLang
 			READER_CODE[(ed.lang ?? '').toLowerCase()] ?? (ed.lang ?? '').toLowerCase()
 		] ?? [])
 	: [];
-const orderIds = langEd
-	? [`lang-${langEd.code}`]
-	: ed.slug === 'fathers-heart'
-		? catalogRows.filter((r) => r.category === 'general').map((r) => r.id)
-		: [ed.slug];
-// No ISBN yet = nothing the checkout can sell: an empty order set, by declaration, not by accident.
-const reserveOnly = ed.orderable === false;
-const orderRows = reserveOnly ? [] : catalogRows.filter((r) => orderIds.includes(r.id));
 // Kevin 2026-11-20 RULE: no address in the page source — MailtoLink builds the mailto: at load.
 const RESERVE_SUBJECT = `Reserve: ${ed.english ?? ed.name} Father's Heart Bible`;
 if (!orderRows.length && !reserveOnly)
@@ -291,17 +299,9 @@ function isoDate(display: string): string {
 const datePublished =
 	ed.datePublished ?? (reserveOnly || ed.preorder ? undefined : isoDate(ed.published));
 
-// `title` is the long JSON-LD name ("Father's Heart Bible — Dad's Bible"); `name` is the h1.
-// Tolerate a data file that set them equal rather than emitting a Book whose name and
-// alternateName are the same string.
-const englishSchemaName = ed.title === ed.name ? `Father’s Heart Bible — ${ed.name}` : ed.title;
-// 2jw: a language edition whose metadata is native (seo.native, from build_language_pages.py
-// --native-meta) names itself by its own edition title in structured data; the English long title
-// stays as an alternateName so the entity still resolves. html lang is NOT changed — the body is English.
-const nativeMeta = isLang && ed.seo?.native === true && !!ed.lang;
-const schemaName = nativeMeta ? ed.name : englishSchemaName;
-// BCP-47 casing for schema.org inLanguage (zh-hans -> zh-Hans); en for non-language editions.
-const inLang = ed.lang ? bcp47(ed.lang) : 'en';
+// Schema name (English long title, or the native edition title under seo.native) and the Book's
+// inLanguage (BCP-47 cased): src/lib/edition-book.ts, shared with the /bibles/ hub.
+const { englishSchemaName, nativeMeta, schemaName, inLanguage } = editionSchemaNames(ed);
 
 // "Also known as" is a READER-FACING list, not the keyword field (Kevin 2026-09-18). The
 // sheet's 500-byte Ingram line opens with fhb;fhb bible;father's heart bible fhb — correct
@@ -592,59 +592,18 @@ const url = `${SITE}/bibles/${ed.slug}-bible/`;
 // Visible Bible.com link (Kevin 2026-11-08): only when this language has a line in youversion-versions.json.
 const yvUrl = ed.lang ? (youversion.versions as Record<string, string>)[ed.lang] : undefined;
 
-// ONE PRODUCT PER BINDING, for Google's free merchant listings (Kevin 2026-10-22, master plan W5).
-// Each binding is its own book with its own ISBN and price, so each gets its own Product +
-// Offer: the price is the catalog row's (the same row this page's order form sells and
-// pricing-verify checks against dvc-checkout.ts), the GTIN is that binding's ISBN from
-// src/data/isbn-list.json (generated from the ISBN master), and the offer points at THIS page,
-// where the buyer orders it. Shipping: free, United States only — what /print says and what the
-// checkout collects (allowed_countries US). NO return policy is declared: the site's only
-// wording is "reach out and we'll make it right", which states no window or method, and a
-// policy is never invented to fill a schema field.
-type IsbnPair = { hb?: string; pb?: string; colour?: string };
-const il = isbnList as unknown as Record<string, IsbnPair | IsbnPair[]>;
-const isbnPairs: IsbnPair[] = [
-	'general',
-	'audience',
-	'journaling',
-	'largePrint',
-	'languages',
-].flatMap((k) => {
-	const v = il[k];
-	return Array.isArray(v) ? v : v ? [v] : [];
-});
-const pairFor = (rowId: string): IsbnPair | undefined => {
-	const colour = /^general-[a-z]+-([a-z]+)$/.exec(rowId)?.[1];
-	if (colour)
-		return ((il.general as IsbnPair[]) ?? []).find((p) => p.colour?.toLowerCase() === colour);
-	return ed.isbn ? isbnPairs.find((p) => p.hb === ed.isbn || p.pb === ed.isbn) : undefined;
-};
-// This edition's own two ISBNs, for Product details (Kevin 2026-11-14: "edition title at the top with both ISBNs").
-const isbnPair: IsbnPair | undefined = ed.isbn
-	? isbnPairs.find((p) => p.hb === ed.isbn || p.pb === ed.isbn)
-	: undefined;
-const BIND = {
-	hb: { label: 'Hardcover', format: 'https://schema.org/Hardcover' },
-	pb: { label: 'Paperback', format: 'https://schema.org/Paperback' },
-} as const;
+// ONE PRODUCT PER BINDING, for Google's free merchant listings (Kevin 2026-10-22, master plan W5): the
+// binding variants, ISBN pairs and Offer live in src/lib/edition-book.ts (the /bibles/ hub lists the same Book).
+const isbnPair = editionIsbnPair(ed);
 // A pre-order (no ISBN yet) sells through the form but declares no Product/Offer: no GTIN to give.
-const preorder = ed.preorder === true && !ed.isbn;
+const preorder = editionIsPreorder(ed);
 // SHIPS ON PUBLICATION (pmshipping 2026-11-25 option 2; Kevin 10-29 L1126 direct sale stands): a direct-sale edition with an
 // ISBN that is not on sale yet sells now and ships when Ingram can print it; the form says so with the EXISTING pre-order
 // line (o.preorder, every order language). Same source as the Stripe line: the store engine's shipsOnPublication.
 const awaitingPublication =
 	!preorder &&
 	orderRows.some((r) => shipsOnPublication(`${r.id}-hb`) || shipsOnPublication(`${r.id}-pb`));
-const variants = (preorder ? [] : orderRows).flatMap((r) => {
-	const pair = pairFor(r.id);
-	return (['hb', 'pb'] as const).map((b) => ({
-		sku: `${r.id}-${b}`,
-		binding: b,
-		price: b === 'hb' ? r.hb : r.pb,
-		isbn: pair?.[b],
-		title: orderRows.length > 1 ? r.title : schemaName,
-	}));
-});
+const variants = editionVariants(ed, orderRows, schemaName);
 // Google Books listing for a binding, by its ISBN-13 (unit 3kq). Id form only; empty when none is known.
 const gbUrlFor = (isbn?: string): string[] => {
 	const id = isbn
@@ -652,34 +611,10 @@ const gbUrlFor = (isbn?: string): string[] => {
 		: undefined;
 	return id ? [`https://books.google.com/books?id=${id}`] : [];
 };
-const offerFor = (v: (typeof variants)[number]) => ({
-	'@type': 'Offer',
-	price: v.price.toFixed(2),
-	priceCurrency: 'USD',
-	// PreOrder for a direct-sale edition not yet on sale at Ingram (its Stripe line says "ships on publication"), so
-	// product snippets never read it as in stock (pmseoaeo 2026-11-25). Same source as the checkout: shipsOnPublication.
-	availability: shipsOnPublication(v.sku)
-		? 'https://schema.org/PreOrder'
-		: 'https://schema.org/InStock',
-	itemCondition: 'https://schema.org/NewCondition',
-	url,
-	sku: v.sku,
-	hasMerchantReturnPolicy: merchantReturnPolicy,
-	...(v.isbn ? { gtin13: v.isbn.replace(/-/g, '') } : {}),
-	// FHB sells its own Bibles (Kevin 2026-11-08): the seller is Father's Heart Bible itself.
-	seller: {
-		'@type': 'Organization',
-		'@id': FHB_ORG_ID,
-		name: "Father's Heart Bible",
-		url: 'https://fathersheartbible.com/',
-	},
-	// One OfferShippingDetails per live country, from src/data/ship-countries.json (unit 2js).
-	// US today: free, 2–3 + 5–7 business days = /print's "7–10 days" promise (PM ruling 2026-10-27).
-	shippingDetails: shippingDetailsFor({ slug: v.sku, listUsd: v.price }),
-});
+const offerFor = (v: EditionVariant) => editionOfferFor(v, url);
 // The page's own Book node is the binding its ISBN names (hardback for every edition today);
 // the other binding(s) hang off it as workExample editions, each a Product with its own offer.
-const mainVariant = variants.find((v) => v.isbn && v.isbn === ed.isbn) ?? variants[0];
+const mainVariant = editionMainVariant(ed, variants);
 const otherVariants = variants.filter((v) => v !== mainVariant);
 // A reserve-only edition (no ISBN yet) is a Book, not a Product: no SKU, no Offer, no GTIN.
 const commerce = mainVariant
@@ -693,28 +628,8 @@ const commerce = mainVariant
 // Every binding carries the same description: Google's merchant listings flag a Product with none
 // (Search Console 2026-10-27, "Missing field description" on the workExample bindings).
 const productDescription = `${ed.sub}. The complete Bible in Divine Voice™ Color — our Father's words in blue, the Son's in red, the Spirit's in purple.`;
-// AEO lever 2 (pmseoaeo 2026-12-15, aeo-state/fhb-best-personal-bible-20261215.md): name the edition and state the
-// two checkable features as additionalProperty. The study-note count is emitted only when this edition's OWN
-// listing.features states it (Large Print counts its notes differently), never typed for every edition.
-const studyNoteFeature = ed.listing.features.find((f) => /^[\d,]+ study notes\b/.test(f));
-const bookEdition = ed.slug === 'fathers-heart' ? 'General edition' : ed.name;
-const additionalProperty = [
-	{
-		'@type': 'PropertyValue',
-		name: 'Divine Voice Color',
-		value: "our Father's words in blue, the Son's in red, the Spirit's in purple",
-	},
-	...(studyNoteFeature
-		? [
-				{
-					'@type': 'PropertyValue',
-					name: 'Study notes',
-					value: studyNoteFeature.match(/^[\d,]+/)?.[0].replace(/,/g, ''),
-					description: studyNoteFeature,
-				},
-			]
-		: []),
-];
+// AEO lever 2 (pmseoaeo 2026-12-15): bookEdition + additionalProperty (Divine Voice Color, study notes) — shared helper.
+const { bookEdition, additionalProperty } = editionBookFacts(ed);
 const productSchema = {
 	'@context': 'https://schema.org',
 	'@id': `${url}#book`,
@@ -733,7 +648,7 @@ const productSchema = {
 	// lp-set.json's _isbnNote records. An empty string is not an ISBN, so the property is
 	// omitted rather than emitted blank, which is invalid structured data.
 	...(ed.isbn ? { isbn: ed.isbn } : {}),
-	inLanguage: nativeMeta ? inLang : (ed.lang ?? 'en'),
+	inLanguage,
 	...(datePublished ? { datePublished } : {}),
 	description: productDescription,
 	image: coverImageObject,
@@ -779,7 +694,7 @@ const productSchema = {
 		sku: v.sku,
 		description: productDescription,
 		image: coverImageObject,
-		inLanguage: nativeMeta ? inLang : (ed.lang ?? 'en'),
+		inLanguage,
 		brand: { '@type': 'Brand', name: "Father's Heart Bible" },
 		...(gbUrlFor(v.isbn).length ? { sameAs: gbUrlFor(v.isbn) } : {}),
 		offers: offerFor(v),
@@ -926,12 +841,12 @@ const metaDescription =
 							</p>
 						))}
 					</div>
-					<a href={tblEdition(`${ed.slug}-bible`)} data-tbl class="inline-flex items-center justify-center rounded-full font-semibold" style="font-family: var(--font-sans); background: var(--color-primary-fixed, #ffd9e0); color: var(--color-ink, #1a1c1c); border: 1.5px solid var(--color-primary, #b60057); min-height: 44px; padding: 0.5rem 1.6rem; text-decoration: none; font-size: 1rem; margin-top: 0.6rem;">{orderT('o.buyNow')}</a>
+					<a href={tblUtm(tblEdition(`${ed.slug}-bible`))} data-tbl class="inline-flex items-center justify-center rounded-full font-semibold" style="font-family: var(--font-sans); background: var(--color-primary-fixed, #ffd9e0); color: var(--color-ink, #1a1c1c); border: 1.5px solid var(--color-primary, #b60057); min-height: 44px; padding: 0.5rem 1.6rem; text-decoration: none; font-size: 1rem; margin-top: 0.6rem;">{orderT('o.buyNow')}</a>
 					{(preorder || awaitingPublication) && <p data-preorder-note style="font-family: var(--font-sans); color: var(--color-ink); font-size: 0.9rem; margin: 0.7rem 0 0;">{orderT('o.preorder')}</p>}
-					<p style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; margin: 0.8rem 0 0;">{orderLang === 'en' || !orderLang ? `15% off first order + free standard shipping to ${LIVE_COUNTRIES.length} countries` : orderT('hero.freeShipValue')}</p>
+					<p style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; margin: 0.8rem 0 0;">{orderLang === 'en' || !orderLang ? `15% off first order + free standard shipping to ${shipsCountText('en', LIVE_COUNTRIES.length)} countries` : orderT('hero.freeShipValue')}</p>
 				</div>
 			) : (
-				<EditionOrder offerLine={orderLang === 'en' || !orderLang ? `15% off first order + free standard shipping to ${LIVE_COUNTRIES.length} countries` : orderT('hero.freeShipValue')} titleStyle={coverTitle ? titleStyle : undefined} rows={orderRows} heading={orderHeading} returnPath={`/bibles/${ed.slug}-bible/`} lang={orderLang} note={preorder || awaitingPublication ? orderT('o.preorder') : undefined} />
+				<EditionOrder offerLine={orderLang === 'en' || !orderLang ? `15% off first order + free standard shipping to ${shipsCountText('en', LIVE_COUNTRIES.length)} countries` : orderT('hero.freeShipValue')} titleStyle={coverTitle ? titleStyle : undefined} rows={orderRows} heading={orderHeading} returnPath={`/bibles/${ed.slug}-bible/`} lang={orderLang} note={preorder || awaitingPublication ? orderT('o.preorder') : undefined} />
 			)}
 		</Section>
 		<Section variant="warm">
@@ -955,7 +870,7 @@ const metaDescription =
 					<dl style="margin: 0 0 2rem;">
 						{featuredVerses.map((v) => (
 							<div style="margin: 0 0 1.2rem;">
-								<dt style="font-family: var(--font-sans); font-size: 0.8rem; font-weight: 700; margin: 0 0 0.25rem;"><a href={v.href} style="color: var(--color-brand); text-decoration: none;">{v.label}</a></dt>
+								<dt style="font-family: var(--font-sans); font-size: 0.8rem; font-weight: 700; margin: 0 0 0.25rem;"><a href={tblUtm(v.href)} style="color: var(--color-brand); text-decoration: none;">{v.label}</a></dt>
 								<dd style="font-family: var(--font-serif); font-size: 1.15rem; line-height: 1.8; color: var(--color-ink); margin: 0;">{v.text}</dd>
 							</div>
 						))}
@@ -965,7 +880,7 @@ const metaDescription =
 							<h3 lang="en" dir="ltr" style="font-family: var(--font-headline); color: var(--color-ink); font-size: 1.2rem; font-weight: 600; margin: 0 0 0.8rem;">{`Where to begin reading in ${ed.english}`}</h3>
 							<ul style="list-style: none; padding: 0; margin: 0;">
 								{chapterOpeners.map((v) => (
-									<li style="margin: 0 0 0.7rem; font-family: var(--font-body); font-size: 1rem; line-height: 1.7; color: var(--color-ink);"><span aria-hidden="true">▸ </span><a href={v.href} style="color: var(--color-brand); font-weight: 600; text-decoration: none;">{v.label}</a>{' '}<span data-ref={v.href}>{v.text}</span></li>
+									<li style="margin: 0 0 0.7rem; font-family: var(--font-body); font-size: 1rem; line-height: 1.7; color: var(--color-ink);"><span aria-hidden="true">▸ </span><a href={tblUtm(v.href)} style="color: var(--color-brand); font-weight: 600; text-decoration: none;">{v.label}</a>{' '}<span data-ref={v.href}>{v.text}</span></li>
 								))}
 							</ul>
 						</Fragment>
@@ -1193,7 +1108,7 @@ const metaDescription =
 						<h2 style="font-family: var(--font-headline); color: var(--color-ink); font-size: 1.25rem; font-weight: 600; margin: 0 0 0.75rem;">Read the {ed.english} Bible free online</h2>
 						<ul lang={ed.lang} dir={ed.dir} style="display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; list-style: none; padding: 0; margin: 0; font-family: var(--font-body); font-size: 1rem;">
 							{entryLinks.map((l) => (
-								<li><a href={l.href} style="color: var(--color-brand); font-weight: 600; text-decoration: none;">{l.label}</a></li>
+								<li><a href={tblUtm(l.href)} style="color: var(--color-brand); font-weight: 600; text-decoration: none;">{l.label}</a></li>
 							))}
 						</ul>
 					</nav>

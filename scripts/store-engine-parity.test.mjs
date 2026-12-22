@@ -3,6 +3,8 @@
 // stay BYTE-IDENTICAL (body, and the order of every Stripe call) to the golden recorded BEFORE the extraction.
 // Record the golden on the pre-extraction code only:  STORE_ENGINE_GOLDEN=write node --test scripts/store-engine-parity.test.mjs
 
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';

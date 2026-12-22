@@ -1,11 +1,13 @@
 // node --test scripts/merchant-return-policy.test.mjs   (unit 2jr)
 // Every PAID Offer/AggregateOffer in the BUILT site (dist/) must carry a valid MerchantReturnPolicy
 // (30-day window, countries, link; Kevin 2026-11-14: nothing /returns does not state). Run after `npm run build`.
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { merchantReturnPolicy, returnPolicyChunks, returnPolicyFor, SHIP_COUNTRIES } from '../src/lib/merchantReturnPolicy.ts';
+const { merchantReturnPolicy, returnPolicyChunks, returnPolicyFor, SHIP_COUNTRIES } = await import('../src/lib/merchantReturnPolicy.ts');
 
 const P = [].concat(merchantReturnPolicy)[0];
 export function checkPolicy(p) {

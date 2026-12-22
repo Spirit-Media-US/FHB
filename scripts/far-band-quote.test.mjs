@@ -1,10 +1,12 @@
 // node --test scripts/far-band-quote.test.mjs   (unit 2kx; Kevin 2026-11-09 "request a bulk quote for expensive countries")
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { bulkQuoteRequired, tierPctFor, bulkQuoteMailto, BULK_QUOTE_MIN, BULK_QUOTE_EMAIL } from '../src/lib/farBand.ts';
-import { LIVE_COUNTRIES } from '../src/lib/shipCountries.ts';
-import { onRequestPost } from './lib/dvc-checkout-harness.ts';
+const { bulkQuoteRequired, tierPctFor, bulkQuoteMailto, BULK_QUOTE_MIN, BULK_QUOTE_EMAIL } = await import('../src/lib/farBand.ts');
+const { LIVE_COUNTRIES } = await import('../src/lib/shipCountries.ts');
+const { onRequestPost } = await import('./lib/dvc-checkout-harness.ts');
 
 const FAR = LIVE_COUNTRIES.filter((c) => c.farBand).map((c) => c.code);
 const NEAR = LIVE_COUNTRIES.filter((c) => !c.farBand && c.code !== 'US').map((c) => c.code);

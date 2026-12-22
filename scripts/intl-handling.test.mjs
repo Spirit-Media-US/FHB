@@ -3,19 +3,21 @@
 // far band) after the 15% discount and Stripe's 4.4% + $0.30, EU +EUR 3 duty; shown on the form
 // BEFORE checkout and as its own Stripe line; US shows none. Plus the 19 live countries and the
 // single "Expedited delivery" option. The dist/ checks read the built pages (run after astro build).
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import raw from '../src/data/ship-countries.json' with { type: 'json' };
-import {
+const raw = (await import('../src/data/ship-countries.json')).default;
+const {
 	LIVE_COUNTRIES, PENDING_COUNTRIES, buildLive, checkoutShippingForm, fastPriceCents, shipsLine,
-} from '../src/lib/shipCountries.ts';
-import {
+} = await import('../src/lib/shipCountries.ts');
+const {
 	EU_CODES, EU_DUTY_EUR, EU_DUTY_USD, MIN_NET_FAR_USD, MIN_NET_USD, floorFor, handlingFeeCents,
 	handlingLabel, handlingTable, marginCheck, netPerItemUsd, shippingDetailsFor,
-} from '../src/lib/marginGuard.ts';
-import { EXPEDITED_DISCLAIMER, FIRST_ORDER_PCT, feeKey, handlingFor, unitAfter } from '../src/lib/order-pricing.ts';
-import { PRINT_TIERS } from '../src/data/print-tiers.ts';
+} = await import('../src/lib/marginGuard.ts');
+const { EXPEDITED_DISCLAIMER, FIRST_ORDER_PCT, feeKey, handlingFor, unitAfter } = await import('../src/lib/order-pricing.ts');
+const { PRINT_TIERS } = await import('../src/data/print-tiers.ts');
 
 const LIVE19 = ['GB', 'DE', 'FR', 'ES', 'IT', 'IE', 'NL', 'NO', 'CH', 'CA', 'AU', 'NZ', 'MX', 'BR', 'IN', 'PH', 'ZA', 'JP', 'SG'];
 // AE, SA, NG are NOT live, but their rows are measured/priced: exercised through an injected wave.

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import { execSync } from 'node:child_process';
 /**
  * pricing-verify.mjs — the print page, the checkout function and the ISBN master must agree.
@@ -42,10 +44,10 @@ import { execSync } from 'node:child_process';
  * gate that has never rejected anything is unproven.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { handlingFeeCents } from '../src/lib/marginGuard.ts';
-import { LIVE_COUNTRIES } from '../src/lib/shipCountries.ts';
-import { shipsOnPublication } from '../src/lib/storeEngine.ts';
-import { tblEdition } from '../src/lib/tbl.mjs';
+const { handlingFeeCents } = await import('../src/lib/marginGuard.ts');
+const { LIVE_COUNTRIES } = await import('../src/lib/shipCountries.ts');
+const { shipsOnPublication } = await import('../src/lib/storeEngine.ts');
+import { tblEdition, tblUtm } from '../src/lib/tbl.mjs';
 
 const ISBNS = '/home/deploy/projects/fhb-print-bible/editions/ISBNS.json';
 const CHECKOUT = 'src/lib/storeEngine.ts'; // the catalogue moved into the SMP store engine (plan 3fb Phase 2)
@@ -483,7 +485,7 @@ function editionPageErrs(pages, srv) {
 			const nTbl = (html.match(/data-tbl-order/g) ?? []).length;
 			if (nTbl !== 1 || nForms !== 0)
 				errs.push(`${f}: expected ONE TBL order box and no FHB form, found ${nTbl} + ${nForms}`);
-			if (!html.includes(`href="${tblUrl}" data-tbl`))
+			if (!html.includes(`href="${tblUtm(tblUrl)}" data-tbl`))
 				errs.push(`${f}: Buy now must open ${tblUrl}`);
 		} else if (nForms !== 1) errs.push(`${f}: expected ONE order form, found ${nForms}`);
 		const at = html.indexOf('id="order"');

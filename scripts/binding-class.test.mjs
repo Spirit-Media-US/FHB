@@ -1,10 +1,12 @@
 // node --test scripts/binding-class.test.mjs — a book's shipping class comes from its OWN row (format / binding), never
 // from its SKU suffix (2026-11-16, registry worker via pmprint: "Hardback, Colored" rows with a non "-hb" SKU — Only God
 // Works, Home — were sized on the PAPERBACK cost and undercharged shipping).
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { landedUnitCost } from '../src/lib/marginGuard.ts';
-import { BOOK_SKUS, bindingFor, isHardbackRow } from '../src/lib/order-pricing.ts';
+const { landedUnitCost } = await import('../src/lib/marginGuard.ts');
+const { BOOK_SKUS, bindingFor, isHardbackRow } = await import('../src/lib/order-pricing.ts');
 
 const hardNoSuffix = Object.entries(BOOK_SKUS).filter(([sku, r]) => isHardbackRow(r) && !sku.endsWith('-hb') && !r.costKey);
 test('a hardback row whose SKU does not end in -hb ships on the HARDBACK cost', () => {

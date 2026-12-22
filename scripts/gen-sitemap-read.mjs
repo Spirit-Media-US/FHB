@@ -580,6 +580,13 @@ if (SPLIT) {
 		fs.writeFileSync(path.join(path.dirname(OUT), name), body);
 		// 2xw: index <lastmod> = newest TRUE lastmod inside the child (absent when the child has none).
 		const childLm = maxLastmod(body);
+		// T-20261217-TBL-RO-SITEMAP: a MOVED language's file lists TBL urls only, and GSC dropped it from FHB's sitemap
+		// list (12-16 -> 12-17), so a cross-site listing here is NOT accepted after all. The file is still written —
+		// community's TBL /sitemap-tbl-read-<lang>.xml serves it from here (one producer) — but FHB's index omits it.
+		if (MOVED.has(l)) {
+			console.log(`[gen-sitemap-read] ${name}: moved to TBL, written but left out of sitemap-read-index.xml`);
+			continue;
+		}
 		index.push(`<sitemap><loc>${SITE}/${name}</loc>${childLm ? `<lastmod>${childLm}</lastmod>` : ''}</sitemap>`);
 	}
 	// A small DEDICATED verse sitemap so GSC reports the 21 verse pages' indexing on their own. It is a

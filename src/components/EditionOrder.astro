@@ -40,6 +40,7 @@ import {
 	type OrderLang,
 	orderLangFor,
 	regionName,
+	shipsCountText,
 	tr,
 } from '../lib/orderStrings';
 import { LIVE_COUNTRIES, PRINT_SITE_NAMES } from '../lib/shipCountries';
@@ -116,7 +117,7 @@ const BOX = en
 			accVolumeBody: 'The discount is applied automatically when your quantity reaches a tier.',
 			accMixed: 'Ordering more than one edition?',
 			accMixedLink: t('o.catalogLink'),
-			accShip: `Free standard shipping to ${LIVE_COUNTRIES.length} countries`,
+			accShip: `Free standard shipping to ${shipsCountText('en', LIVE_COUNTRIES.length)} countries`,
 		}
 	: {
 			colour: '',
@@ -125,7 +126,7 @@ const BOX = en
 			accVolumeBody: '',
 			accMixed: t('o.catalogLink').replace(/\s*→\s*$/, ''),
 			accMixedLink: `${t('c.h1')} →`,
-			accShip: t('o.shipsSummary', { n: LIVE_COUNTRIES.length }),
+			accShip: t('o.shipsSummary', { n: shipsCountText(lang, LIVE_COUNTRIES.length) }),
 		};
 // The shipping sentence WITHOUT the country list: the countries show as bubbles (Kevin 2026-11-14).
 const siteNames = [...new Set(LIVE_COUNTRIES.map((c) => PRINT_SITE_NAMES[c.printSite]))];
@@ -136,8 +137,10 @@ const listOfSites = () =>
 // Free standard shipping to the LIVE countries, never "worldwide" (independent audit 11-14). English names the print
 // sites; other languages use their reviewed count line.
 const shipsIntro = en
-	? `Free standard shipping to ${LIVE_COUNTRIES.length} countries, printed in ${listOfSites()}.`
-	: t('o.shipsSummary', { n: LIVE_COUNTRIES.length }).split('·')[0].trim();
+	? `Free standard shipping to ${shipsCountText('en', LIVE_COUNTRIES.length)} countries, printed in ${listOfSites()}.`
+	: t('o.shipsSummary', { n: shipsCountText(lang, LIVE_COUNTRIES.length) })
+			.split('·')[0]
+			.trim();
 // A-Z in the page's language (Kevin 2026-11-15; order popularity is too thin to rank by yet).
 const countryNames = LIVE_COUNTRIES.map((c) => (en ? c.name : regionName(lang, c.code))).sort(
 	(a, b) => a.localeCompare(b, lang),

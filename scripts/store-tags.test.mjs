@@ -1,10 +1,12 @@
 // node --test scripts/store-tags.test.mjs — OPTION C store tags (Kevin 2026-11-16 "1 store SMP. 2 shop windows FHB and
 // SMP"). Every store Checkout Session carries metadata site + window (fhb|smp) + product family; a session without them
 // FAILS the one check (storeTagErrors) and never reaches Stripe.
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { familyOf, familyOfSku, storeTagErrors, storeTags } from '../src/lib/storeEngine.ts';
+const { familyOf, familyOfSku, storeTagErrors, storeTags } = await import('../src/lib/storeEngine.ts');
 
 test('FAILURE PATH: a session without the tags fails the check (each tag, and every wrong value)', () => {
 	const base = { mode: 'payment', 'metadata[kind]': 'dvc_print' };

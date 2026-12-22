@@ -1,5 +1,5 @@
 ---
-import { isTbl, tblEdition } from '../lib/tbl.mjs';
+import { isTbl, tblEdition, tblUtm } from '../lib/tbl.mjs';
 import { newTabHtml } from '../lib/xsite';
 
 // The buy controls every product card on /print carries, in one place.
@@ -125,7 +125,7 @@ const priceRows = [
 const btnClass = compact ? 'buy-btn buy-btn-compact' : 'buy-btn';
 // TBL switch-over (src/lib/tbl.mjs tblEdition, L3147): an edition's Buy now opens its TBL book page (same tab, our own store)
 const nowTbl = buyNowHref ? tblEdition(buyNowHref, pick) : null;
-const nowHref = nowTbl ?? buyNowHref;
+const nowHref = nowTbl ? tblUtm(nowTbl) : buyNowHref;
 const spare = Math.max(0, reserveSlots - stores.length);
 ---
 
@@ -181,7 +181,7 @@ const spare = Math.max(0, reserveSlots - stores.length);
 			<button type="button" data-ebook-buy class={btnClass}>{inner}</button>
 		) : isTbl(st.href) ? (
 			// TBL switch-over (src/lib/tbl.mjs): our own store, so the SAME tab, no new-tab note
-			<a href={st.href} class={btnClass} style="text-decoration: none;" data-store={st.key} data-tbl>{inner}</a>
+			<a href={tblUtm(st.href)} class={btnClass} style="text-decoration: none;" data-store={st.key} data-tbl>{inner}</a>
 		) : (
 			<a href={st.href} target="_blank" rel="noopener" class={btnClass} style="text-decoration: none;" data-store={st.key}>{inner}<Fragment set:html={newTabHtml} /></a>
 		);
