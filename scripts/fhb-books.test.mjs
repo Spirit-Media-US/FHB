@@ -611,3 +611,22 @@ test('TBL switch-over: /books/<slug> 301 -> its TBL page, one hop, not in sitema
 		for (const s of want) assert.ok(!x.includes(`fathersheartbible.com/books/${s}/`), `${f}: no /books/${s}/`);
 	}
 });
+
+// Father's Heart books SMP owns (src/data/books-smp-owned.json; George La Du, Kevin 2026-12-22): on /books/ with the same
+// card, sold today by the engine at the engine's price, and bought on TBL. Never also a books.json row (the synced copy).
+test('SMP-owned Father Heart books: carded on /books/, on sale in the engine, bought on TBL', () => {
+	const own = JSON.parse(fs.readFileSync(new URL('../src/data/books-smp-owned.json', import.meta.url), 'utf8')).books;
+	const reg = JSON.parse(fs.readFileSync(new URL('../src/data/book-skus.json', import.meta.url), 'utf8'));
+	const page = new URL('../dist/books/index.html', import.meta.url);
+	const html = fs.existsSync(page) ? fs.readFileSync(page, 'utf8') : null;
+	for (const b of own) {
+		assert.ok(!cat.books.some((x) => x.slug === b.slug), `${b.slug}: also in books.json`);
+		assert.ok(tblBook(b.slug), `${b.slug}: no TBL page mapped`);
+		for (const sku of b.formats) {
+			const r = reg.skus[sku] ?? reg.ebooks[sku];
+			assert.ok(r && r.book === b.slug && r.owner_site === 'smp', `${sku}: not an SMP-owned row on sale`);
+			if (html) assert.ok(html.includes(`${r.format} $${(r.list_cents / 100).toFixed(2)}`), `${sku}: price on the card`);
+		}
+		if (html) assert.ok(html.includes(`href="/books/${b.slug}/"`), `${b.slug}: card on /books/`);
+	}
+});

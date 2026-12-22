@@ -7,6 +7,7 @@ import BiblesBooksToggle from '../../components/BiblesBooksToggle.astro';
 import Section from '../../components/Section.astro';
 import bookSkus from '../../data/book-skus.json';
 import catalog from '../../data/books.json';
+import smpOwned from '../../data/books-smp-owned.json';
 import Layout from '../../layouts/Layout.astro';
 
 type Book = {
@@ -21,7 +22,10 @@ type Book = {
 	cover: { w600: string; w300: string; width: number; height: number; alt: string; jpg: string };
 	formats: { format: string; list_cents: number; isbn: string }[];
 };
-const books = (catalog.books as Book[]).slice().sort((a, b) => a.order - b.order);
+// + the Father's Heart books whose store record SMP owns (George La Du, Kevin 2026-12-22): same card, own data file
+const books = ([...catalog.books, ...smpOwned.books] as unknown as Book[]).sort(
+	(a, b) => a.order - b.order,
+);
 const URL_ = 'https://fathersheartbible.com/books/';
 const money = (c: number) => `$${(c / 100).toFixed(2)}`;
 const jsonLd = [
@@ -51,7 +55,10 @@ const jsonLd = [
 		],
 	},
 ];
-const BOOK_SKU_ROWS = bookSkus.skus as Record<string, { format: string; list_cents: number }>;
+const BOOK_SKU_ROWS = { ...bookSkus.skus, ...bookSkus.ebooks } as Record<
+	string,
+	{ format: string; list_cents: number }
+>;
 /** "Paperback $15.99 · Hardback $24.99" for a book's format SKUs (FHB-BOOKS, src/data/book-skus.json). */
 const bookPriceLine = (skus: string[]) =>
 	skus
