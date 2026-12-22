@@ -242,7 +242,9 @@ export function collect(root = process.cwd()) {
 			const cat = JSON.parse(fs.readFileSync(path.resolve(root, 'src/data/books.json'), 'utf8'));
 			// BOOKS SURFACE SWITCH (src/data/books-surface.json): while off, only book pages already live are listed.
 			const surface = JSON.parse(fs.readFileSync(path.resolve(root, 'src/data/books-surface.json'), 'utf8'));
-			const rows = (cat.books || [])
+			const smpOwned = path.resolve(root, 'src/data/books-smp-owned.json'); // SMP-owned Father's Heart books on /books/
+			const extra = fs.existsSync(smpOwned) ? JSON.parse(fs.readFileSync(smpOwned, 'utf8')).books : [];
+			const rows = [...(cat.books || []), ...extra]
 				.filter((b) => surface.live || surface.liveSlugs.includes(b.slug))
 				.slice()
 				.sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
