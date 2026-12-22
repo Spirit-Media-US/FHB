@@ -1,11 +1,13 @@
 // node --test scripts/first-order-guard.test.mjs   (unit 2kk)
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
+const {
 	allowCheck, answerBody, constantTime, emailTag, firstStateFrom, sameOrigin,
 	MAX_PER_IP, MAX_PER_EMAIL, WINDOW_SECONDS,
-} from '../src/lib/firstOrderGuard.ts';
-import { quote } from '../src/lib/order-pricing.ts';
+} = await import('../src/lib/firstOrderGuard.ts');
+const { quote } = await import('../src/lib/order-pricing.ts');
 import fs from 'node:fs';
 
 // In-memory stand-in for caches.default, honouring max-age so expiry is testable.

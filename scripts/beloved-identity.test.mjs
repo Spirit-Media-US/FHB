@@ -2,13 +2,15 @@
 // Beloved Identity (Kevin 2026-11-10) sold through the SAME /dvc-checkout as the Bibles: one list price,
 // no discount of any kind, no effect on any Bible tier, and a fulfilment email that carries the Ingram ISBN.
 
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { onRequestPost } from './lib/dvc-checkout-harness.ts';
-import { handlingFeeCents, marginCheck, netPerItemUsd } from '../src/lib/marginGuard.ts';
-import { BELOVED_SKU, BOOK_SKUS, unitAfter } from '../src/lib/order-pricing.ts';
-import { LIVE_COUNTRIES } from '../src/lib/shipCountries.ts';
+const { onRequestPost } = await import('./lib/dvc-checkout-harness.ts');
+const { handlingFeeCents, marginCheck, netPerItemUsd } = await import('../src/lib/marginGuard.ts');
+const { BELOVED_SKU, BOOK_SKUS, unitAfter } = await import('../src/lib/order-pricing.ts');
+const { LIVE_COUNTRIES } = await import('../src/lib/shipCountries.ts');
 
 const BI = BELOVED_SKU;
 const BIBLE = 'teen-pb'; // a $79.99 paperback Bible

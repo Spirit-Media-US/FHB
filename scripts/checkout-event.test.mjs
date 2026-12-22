@@ -1,8 +1,10 @@
 // node --test scripts/checkout-event.test.mjs   (unit 2rz)
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildCheckoutEvent, sendCheckoutEvent, qtyBucket } from '../src/lib/checkoutEvent.ts';
+const { buildCheckoutEvent, sendCheckoutEvent, qtyBucket } = await import('../src/lib/checkoutEvent.ts');
 
 test('payload shape: aggregate fields only, no personal fields', () => {
 	const ev = buildCheckoutEvent({ 'general-regular-plum-hb': 2, 'general-regular-plum-pb': 0 }, { path: '/bibles/seekers-bible/', dest: 'ca', lang: 'es' });
@@ -36,7 +38,7 @@ test('the order-form checkout click path calls the beacon before the POST', () =
 });
 
 // ── 3ef-1 (pmseoaeo 2026-11-13): /dvc-checkout reports every POST server-side, tagged site|qa ────────────────
-import { checkoutTag, onRequestPost } from './lib/dvc-checkout-harness.ts';
+const { checkoutTag, onRequestPost } = await import('./lib/dvc-checkout-harness.ts');
 
 test('3ef-1 checkoutTag: preview host, example email, x-fhb-qa, scripted UA -> qa; a browser -> site', () => {
 	const chrome = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36';

@@ -2,15 +2,17 @@
 // The order-flow string table (src/data/order-strings/*.json) must be complete for every wave language,
 // must not fall back to English boilerplate where a translation exists, and its English must equal the
 // constants the server and the other tests share. A failing path is proven below by deleting a key.
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LIVE_ORDER_LANGS, ORDER_LANGS, ORDER_STRINGS, orderLangFor, tr, shipsText, formatUsd, feeLabelInline, feeLabel } from '../src/lib/orderStrings.ts';
-import { EXPEDITED_DISCLAIMER, FIRST_ORDER_FINE, FIRST_ORDER_LABEL, FIRST_ORDER_PCT } from '../src/lib/order-pricing.ts';
-import { BULK_QUOTE_COPY } from '../src/lib/farBand.ts';
-import { shipsLine, shipsParts, shipsToSentence } from '../src/lib/shipCountries.ts';
+const { LIVE_ORDER_LANGS, ORDER_LANGS, ORDER_STRINGS, orderLangFor, tr, shipsText, formatUsd, feeLabelInline, feeLabel } = await import('../src/lib/orderStrings.ts');
+const { EXPEDITED_DISCLAIMER, FIRST_ORDER_FINE, FIRST_ORDER_LABEL, FIRST_ORDER_PCT } = await import('../src/lib/order-pricing.ts');
+const { BULK_QUOTE_COPY } = await import('../src/lib/farBand.ts');
+const { shipsLine, shipsParts, shipsToSentence } = await import('../src/lib/shipCountries.ts');
 import { tblEdition, tblUtm } from '../src/lib/tbl.mjs';
 // a rendered TBL href: carries the FHB referral utm (tblUtm, Kevin L5355); Astro writes the & unescaped
 const tblA = (u) => tblUtm(u);

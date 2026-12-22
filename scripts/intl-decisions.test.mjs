@@ -3,16 +3,18 @@
 // 3A/EXPEDITED: free standard + Adaptive Pricing + ONE optional buyer-paid "Expedited delivery".
 // 3B: nineteen markets live through `liveWave`. Everything is exercised in BOTH states: the
 // committed one and an injected wave (buildLive), because going live is a one-line data change.
+import { register } from 'tsx/esm/api';
+register(); // CF Pages git build = Node 20 (no native .ts); the synced SMP engine's JSON imports carry no import attribute (CF wrangler 3 cannot parse one)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import raw from '../src/data/ship-countries.json' with { type: 'json' };
-import {
+const raw = (await import('../src/data/ship-countries.json')).default;
+const {
 	LIVE_COUNTRIES, PENDING_COUNTRIES, DELIVERY_ROUTES, buildLive, checkoutShippingForm,
 	fastPriceCents, shippingDetailsForOffers,
-} from '../src/lib/shipCountries.ts';
-import { marginCheck, MIN_NET_USD, MIN_NET_FAR_USD } from '../src/lib/marginGuard.ts';
-import { quote, EXPEDITED_DISCLAIMER } from '../src/lib/order-pricing.ts';
-import * as marginGuard from '../src/lib/marginGuard.ts';
+} = await import('../src/lib/shipCountries.ts');
+const { marginCheck, MIN_NET_USD, MIN_NET_FAR_USD } = await import('../src/lib/marginGuard.ts');
+const { quote, EXPEDITED_DISCLAIMER } = await import('../src/lib/order-pricing.ts');
+const marginGuard = await import('../src/lib/marginGuard.ts');
 import fs from 'node:fs';
 
 const WAVE = ['GB', 'DE', 'FR', 'ES', 'IT', 'IE', 'NL', 'NO', 'CH', 'CA', 'AU', 'NZ', 'MX', 'BR', 'IN', 'PH', 'ZA', 'JP', 'SG'];
