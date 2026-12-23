@@ -26,7 +26,6 @@ export const TBL_BOOKS = {
 	'intimacy-with-our-father': 'intimacy-with-our-father',
 	'sharing-my-faith': 'sharing-my-faith',
 	'waltzing-through-life': 'waltzing-through-life',
-	'imparting-the-fathers-love': 'imparting-the-fathers-love',
 	'the-greatest-love-story': 'the-greatest-love-story',
 	'the-beloved': 'the-beloved',
 	'the-identity-project': 'the-identity-project',
