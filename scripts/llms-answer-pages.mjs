@@ -71,6 +71,8 @@ export const TYPES = [
 			'versiculos-sobre-oracao',
 		],
 	},
+	// pmbuilder 2026-12-21 (every-engine audit fix 4): the dedicated Divine Voice™ Color page.
+	{ label: 'Divine Voice Color', pages: ['divine-voice-color'] },
 	{
 		label: 'Original data',
 		pages: [
