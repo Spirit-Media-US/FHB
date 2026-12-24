@@ -80,6 +80,7 @@ export const PAGE_EXEMPT = {
 	'/glossary-review/': 'noindex reviewer hub, filtered out of the sitemap',
 	'/legacy/youversion/': 'noindex legacy shim',
 	'/review/': 'noindex internal review page',
+	'/churches/': 'noindex DRAFT (M13 church partner offer) until Kevin approves it; add to llms.txt at go-live',
 	'/privacy/': 'legal boilerplate, linked from every footer',
 	'/terms/': 'legal boilerplate, linked from every footer',
 	'/returns/': 'policy boilerplate, linked from every footer',
