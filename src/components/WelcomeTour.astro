@@ -90,6 +90,8 @@
 		if (location.pathname.startsWith('/legacy')) return;
 		// Never on a PRODUCT page (Kevin 2026-11-14, audit: it covered the order area): buying comes first.
 		if (/^\/(bibles|books)\/[^/]+\/?$/.test(location.pathname)) return;
+		// Never on the church partner page (deploy 2026-12-24, item 259): it covered the headline and the sign-up form.
+		if (location.pathname.startsWith('/churches')) return;
 		try { if (localStorage.getItem(SEEN)) return; } catch { /* storage off → just run once in-session */ }
 
 		const root = document.getElementById('fhb-tour');

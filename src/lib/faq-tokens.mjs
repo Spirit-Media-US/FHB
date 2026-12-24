@@ -5,9 +5,15 @@
 // fails instead of publishing "{{...}}" or a wrong number.
 export function faqTokenValues(readerLanguages) {
 	const read = readerLanguages?.languages?.length ?? 0;
-	const audio = readerLanguages?.audioLanguages?.length ?? 0;
+	const listed = readerLanguages?.audioLanguages?.length ?? 0;
+	// The list holds the translations only: English has its own full narration and is one of the READ languages, so it counts
+	// (same rule as /divine-voice-color/, /bibles/ and /read-the-bible-in-a-year/).
+	const audio = listed ? listed + (readerLanguages.audioLanguages.includes('en') ? 0 : 1) : 0;
 	if (!read) throw new Error('faq-tokens: reader-languages.json has no languages');
-	if (!audio) throw new Error('faq-tokens: reader-languages.json has no audioLanguages (regenerate with gen-sitemap-read.mjs)');
+	if (!audio)
+		throw new Error(
+			'faq-tokens: reader-languages.json has no audioLanguages (regenerate with gen-sitemap-read.mjs)',
+		);
 	if (audio > read) throw new Error(`faq-tokens: audio ${audio} exceeds read ${read}`);
 	return { READ_COUNT: String(read), AUDIO_COUNT: String(audio) };
 }

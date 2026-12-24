@@ -165,9 +165,9 @@ const interests = [
         srcset={`${FHB}/hero-a03-760.webp 760w, ${FHB}/hero-a03-960.webp 960w, ${FHB}/hero-a03-1920.webp 1920w`}
         sizes="100vw" width="1920" height="736" fetchpriority="high" decoding="async"
         alt="Thirteen friends outside a stone church, each holding a different edition of Father’s Heart Bible"
-        class="block w-full min-h-[240px] object-cover" style="height: auto;"
+        class="ch-hero block w-full object-cover"
       />
-      <div class="max-w-4xl mx-auto px-5 py-10 md:py-14 text-center">
+      <div class="max-w-4xl mx-auto px-5 py-8 md:py-9 text-center">
         <p class="text-sm font-semibold uppercase tracking-widest mb-3" style="color: #ffb1c4; font-family: var(--font-sans);">Church and Ministry Partners</p>
         <h1 class="text-4xl md:text-6xl font-light mb-5" style="font-family: var(--font-serif); color: #fff;">Put our Father’s voice in every hand in your church.</h1>
         <p class="text-lg md:text-xl mb-8" style="color: #f1f1f1; font-family: var(--font-sans);">Free to read in {READ_COUNT} languages. Free to hear in {AUDIO_COUNT}. In print to over 220 countries.</p>
@@ -327,6 +327,9 @@ const interests = [
 </Layout>
 
 <style>
+	/* The headline shares the first screen with the picture on a laptop (1280 x 800). */
+	.ch-hero { height: 240px; }
+	@media (min-width: 768px) { .ch-hero { height: auto; aspect-ratio: 2400 / 720; object-position: center 42%; } }
 	.ch-card { background: var(--color-surface-lowest); border: 1px solid #eadfe2; border-radius: 16px; box-shadow: 0 10px 28px -18px rgba(47, 49, 49, .45); }
 	.ch-dot { width: 9px; height: 9px; border-radius: 50%; background: #c9c9c9; display: block; }
 	.ch-ico { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #fdf2f5; color: var(--color-brand); }
