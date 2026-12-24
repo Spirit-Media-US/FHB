@@ -22,37 +22,111 @@ import { fitDescription, fitTitle } from '../lib/seoFit';
 const { READ_COUNT, AUDIO_COUNT } = faqTokenValues(readerLanguages);
 const tiers = PRINT_TIERS.filter((t) => t.pct > 0).sort((a, b) => a.min - b.min);
 
-const box = 'background: var(--color-surface-lowest, #f5f0e8); border-radius: 8px;';
 const h2 = 'font-family: var(--font-serif); color: var(--color-ink);';
 const link = 'color: var(--color-brand);';
+const btn = 'background-color: var(--color-brand); color: #fff; font-family: var(--font-sans);';
 const field =
 	'border: 1px solid var(--color-hairline); background-color: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans);';
+
+// PICTURES (Kevin L5621 on item 259: "good info but no visual - photos, graphics, --- boring!"): only photos and
+// covers this site already uses (homepage hero, /print people photos, the edition covers, wordMeanings and groups).
+const FHB = 'https://assets.spiritmediapublishing.com/FHB';
+const photo = (id: string, w = 900, h = 600) =>
+	`https://cdn.sanity.io/images/rusi1hyi/production/${id}.jpg?w=${w}&h=${h}&fit=crop&auto=format`;
+
+// Exact FHB text, in the reader's own voice colors (/read/matthew/3, /read/matthew/11, /read/acts/13).
+const voices = [
+	{
+		who: 'Our Father',
+		color: '#2563eb',
+		text: 'This is my Son, the one I love; I delight in him.',
+		ref: 'Matthew 3:17',
+		href: '/read/matthew/3/',
+	},
+	{
+		who: 'The Son',
+		color: '#c8102e',
+		text: 'Come to me, all you who are weary and burdened, and I will give you rest.',
+		ref: 'Matthew 11:28',
+		href: '/read/matthew/11/',
+	},
+	{
+		who: 'The Spirit',
+		color: '#6a3fa0',
+		text: 'Set apart for me Barnabas and Saul, for the work I’ve called them to.',
+		ref: 'Acts 13:2',
+		href: '/read/acts/13/',
+	},
+];
 
 const free = [
 	{
 		title: 'One link for your whole church',
-		body: `Every word of the Father's Heart Bible™ is free to read in ${READ_COUNT} languages and free to hear in ${AUDIO_COUNT}. No sign-in, no app to install. Put the link in your bulletin, your slides or your church app.`,
+		body: `Free to read in ${READ_COUNT} languages, free to hear in ${AUDIO_COUNT}. No sign-in, no app.`,
 		href: '/read/',
 		cta: 'Open the free reader',
-	},
-	{
-		title: 'Verse of the day on your website',
-		body: 'Paste one line of code and a new verse appears on your church website every day, with our Father’s words in blue.',
-		href: '/verse-of-the-day-widget/',
-		cta: 'Get the widget',
+		img: photo('c42c2fd1d784331411250317010d54a0cfac62cc-5959x3724'),
+		alt: 'Three friends sitting together and reading the Bible',
 	},
 	{
 		title: 'Quote it from the pulpit',
-		body: 'Quote up to 500 verses in sermons, slides, bulletins and newsletters without written permission. In bulletins and slides, simply add FHB after each quotation.',
+		body: 'Up to 500 verses in sermons, slides and bulletins, no written permission needed. Just add FHB.',
 		href: '/copyright/',
 		cta: 'Quoting terms',
+		img: photo('60c23b6e3673d0eaa80c7c7883e4670368ee8f32-6016x4016'),
+		alt: 'A man holding an open Bible in both hands',
+	},
+	{
+		title: 'Verse of the day on your website',
+		body: 'Paste one line of code. A new verse appears every day.',
+		href: '/verse-of-the-day-widget/',
+		cta: 'Get the widget',
+		img: '',
+		alt: '',
 	},
 	{
 		title: 'Logos and copy for your church',
-		body: 'Our logos, the copyright line and a short description you can paste into your website or announcements.',
+		body: 'Ready to paste into your website or announcements.',
 		href: '/partners/',
 		cta: 'Partner kit',
+		img: '/fhb-logo.png',
+		alt: "Father's Heart Bible logo",
 	},
+];
+
+const editions = [
+	{ slug: 'pastors', t: "Pastor's Bible", d: 'For your staff' },
+	{ slug: 'worship-leaders', t: "Worship Leader's Bible", d: 'For your worship team' },
+	{ slug: 'teen', t: 'Teen Bible', d: 'For the youth group' },
+	{ slug: 'mens', t: "Men's Bible", d: "For the men's group" },
+	{ slug: 'womens', t: "Women's Bible", d: "For the women's group" },
+	{ slug: 'recovery', t: 'Recovery Bible', d: 'For recovery ministry' },
+];
+
+// Line icons (Heroicons outline).
+const icons = {
+	pencil:
+		'm16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10',
+	mail: 'M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75',
+	book: 'M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25',
+	truck:
+		'M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12',
+	card: 'M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z',
+	tag: 'M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3ZM6 6h.008v.008H6V6Z',
+};
+const orderFacts = [
+	{ icon: icons.truck, t: 'Free shipping', d: 'Any quantity, over 220 countries' },
+	{
+		icon: icons.tag,
+		t: '15% off your first order',
+		d: 'Or your volume price: the best one applies',
+	},
+	{ icon: icons.card, t: 'Pay by card', d: 'Printed once your order is paid' },
+];
+const joinSteps = [
+	{ icon: icons.pencil, t: 'Tell us about your church', d: 'One minute, no cost.' },
+	{ icon: icons.mail, t: 'We reply personally', d: 'Your links, the widget, and help with print.' },
+	{ icon: icons.book, t: 'Share the link', d: 'Your people are reading today.' },
 ];
 
 const sizes = [
@@ -83,87 +157,144 @@ const interests = [
     ]
   }}
 >
-  <main id="main-content" style="margin-top: 80px;">
-    <Section variant="soft">
-      <div class="max-w-3xl mx-auto">
-        <p class="text-sm font-semibold uppercase tracking-widest mb-3" style="color: var(--color-brand); font-family: var(--font-sans);">Church and Ministry Partners</p>
-        <h1 class="text-4xl md:text-5xl font-light mb-6" style={h2}>Put our Father’s voice in every hand in your church.</h1>
-        <p class="text-lg mb-4 leading-relaxed" style="color: var(--color-ink); font-family: var(--font-sans);">
-          In Divine Voice™ Color, the words spoken by our Father show in blue, the words of the Son in red, and the words of the Spirit in purple.
-          Where other Bibles use “God” to say what He is, the Father's Heart Bible™ uses “our Father” to show who He has been all along.
-        </p>
-        <p class="text-base mb-8 leading-relaxed" style="color: var(--color-muted); font-family: var(--font-sans);">
-          Free to read in {READ_COUNT} languages and free to hear in {AUDIO_COUNT}. Print Bibles ship to over 220 countries. Share one link and your people are reading today.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <a href="#join" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold" style="background-color: var(--color-brand); color: #fff; font-family: var(--font-sans);">Become a church partner</a>
-          <a href="/read/" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold" style="border: 1px solid var(--color-hairline); color: var(--color-ink); font-family: var(--font-sans);">Read it free</a>
+  <main id="main-content">
+    {/* HERO: the homepage photo of thirteen friends outside a stone church, each with their own edition. */}
+    <section style="background-color: var(--color-deep);">
+      <img
+        src={`${FHB}/hero-a03-1920.webp`}
+        srcset={`${FHB}/hero-a03-760.webp 760w, ${FHB}/hero-a03-960.webp 960w, ${FHB}/hero-a03-1920.webp 1920w`}
+        sizes="100vw" width="1920" height="736" fetchpriority="high" decoding="async"
+        alt="Thirteen friends outside a stone church, each holding a different edition of Father’s Heart Bible"
+        class="block w-full min-h-[240px] object-cover" style="height: auto;"
+      />
+      <div class="max-w-4xl mx-auto px-5 py-10 md:py-14 text-center">
+        <p class="text-sm font-semibold uppercase tracking-widest mb-3" style="color: #ffb1c4; font-family: var(--font-sans);">Church and Ministry Partners</p>
+        <h1 class="text-4xl md:text-6xl font-light mb-5" style="font-family: var(--font-serif); color: #fff;">Put our Father’s voice in every hand in your church.</h1>
+        <p class="text-lg md:text-xl mb-8" style="color: #f1f1f1; font-family: var(--font-sans);">Free to read in {READ_COUNT} languages. Free to hear in {AUDIO_COUNT}. In print to over 220 countries.</p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <a href="#join" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold" style={btn}>Become a church partner</a>
+          <a href="/read/" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold" style="border: 1px solid rgba(255,255,255,.5); color: #fff; font-family: var(--font-sans);">Read it free</a>
         </div>
       </div>
-    </Section>
+    </section>
 
     <Section>
-      <div class="max-w-3xl mx-auto" style="font-family: var(--font-sans); color: var(--color-muted);">
-        <h2 class="text-2xl md:text-3xl font-light mb-2" style={h2}>Free for every church, today</h2>
-        <p class="leading-relaxed mb-6">Nobody has to buy anything to receive our Father’s voice.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {free.map((f) => (
-            <div class="p-5" style={box}>
-              <h3 class="text-lg font-bold mb-2" style={h2}>{f.title}</h3>
-              <p class="leading-relaxed mb-3">{f.body}</p>
-              <a href={f.href} class="font-semibold hover:underline" style={link}>{f.cta} &rarr;</a>
+      <div class="text-center max-w-3xl mx-auto mb-8" style="font-family: var(--font-sans); color: var(--color-muted);">
+        <h2 class="text-3xl md:text-4xl font-light mb-4" style={h2}>See who is speaking</h2>
+        <p class="text-lg leading-relaxed">In Divine Voice™ Color, the words spoken by our Father show in blue, the words of the Son in red, and the words of the Spirit in purple.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {voices.map((v) => (
+          <a href={v.href} class="ch-card flex flex-col p-6 md:p-7 text-center" style={`border-top: 6px solid ${v.color};`}>
+            <span class="text-sm font-semibold uppercase tracking-widest" style={`color: ${v.color}; font-family: var(--font-sans);`}>{v.who}</span>
+            <span class="my-4 text-xl md:text-2xl leading-snug" style={`color: ${v.color}; font-family: var(--font-serif);`}>“{v.text}”</span>
+            <span class="mt-auto text-sm" style="color: var(--color-muted); font-family: var(--font-sans);">{v.ref}</span>
+          </a>
+        ))}
+      </div>
+      <p class="mt-8 text-center text-lg max-w-3xl mx-auto leading-relaxed" style="color: var(--color-ink); font-family: var(--font-sans);">Where other Bibles use “God” to say what He is, the Father's Heart Bible™ uses “our Father” to show who He has been all along.</p>
+    </Section>
+
+    <Section variant="soft">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl md:text-4xl font-light" style={h2}>Free for every church, today</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6" style="font-family: var(--font-sans); color: var(--color-muted);">
+        {free.map((f) => (
+          <article class="ch-card overflow-hidden flex flex-col">
+            {f.img.startsWith('http') ? (
+              <img src={f.img} alt={f.alt} width="900" height="600" loading="lazy" decoding="async" class="block w-full object-cover" style="aspect-ratio: 16/9;" />
+            ) : f.img ? (
+              <div class="flex items-center justify-center" style="aspect-ratio: 16/9; background: #fdf2f5;"><img src={f.img} alt={f.alt} width="1024" height="1024" loading="lazy" decoding="async" style="height: 130px; width: auto;" /></div>
+            ) : (
+              <div class="flex items-center justify-center p-5" style="aspect-ratio: 16/9; background: #dbe7fb;" aria-hidden="true">
+                <div class="w-full" style="max-width: 25rem; background: #fff; border-radius: 10px; box-shadow: 0 14px 30px -14px rgba(0,0,0,.4); overflow: hidden;">
+                  <div class="flex gap-1.5 px-3 py-2" style="background: #eee;"><i class="ch-dot"></i><i class="ch-dot"></i><i class="ch-dot"></i></div>
+                  <div class="px-4 py-4 text-center">
+                    <p class="text-xs font-semibold uppercase tracking-widest" style="color: var(--color-brand);">Verse of the Day</p>
+                    <p class="mt-2 text-base md:text-lg leading-snug" style="color: #2563eb; font-family: var(--font-serif);">“{voices[0].text}”</p>
+                    <p class="mt-1 text-xs">{voices[0].ref}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div class="p-5 md:p-6 flex flex-1 flex-col">
+              <h3 class="text-xl font-bold mb-2" style={h2}>{f.title}</h3>
+              <p class="leading-relaxed mb-4">{f.body}</p>
+              <a href={f.href} class="mt-auto font-semibold hover:underline" style={link}>{f.cta} &rarr;</a>
             </div>
+          </article>
+        ))}
+      </div>
+    </Section>
+
+    <Section>
+      <div style="font-family: var(--font-sans); color: var(--color-muted);">
+        <div class="text-center max-w-3xl mx-auto mb-8">
+          <h2 class="text-3xl md:text-4xl font-light mb-3" style={h2}>A Bible for everyone in your church</h2>
+          <p class="text-lg">Mix editions freely. The more copies, the lower the price.</p>
+        </div>
+        <ul class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {editions.map((e) => (
+            <li class="text-center">
+              <a href="/print/" class="ch-book block"><img src={`${FHB}/print/dvc-${e.slug}-1200.webp`} alt={`${e.t}, Father's Heart Bible edition`} width="1200" height="1528" loading="lazy" decoding="async" class="block w-full h-auto" /></a>
+              <p class="mt-2 font-bold" style="color: var(--color-ink);">{e.t}</p>
+              <p class="text-sm">{e.d}</p>
+            </li>
           ))}
+        </ul>
+
+        <h3 class="mt-12 mb-5 text-center text-2xl font-light" style={h2}>Church volume pricing</h3>
+        <ol class="grid grid-cols-5 gap-2 md:gap-4 items-end">
+          {tiers.map((t, i) => (
+            <li class="text-center">
+              <div class="flex items-end justify-center pb-3 font-bold text-white text-lg md:text-3xl" style={`height: ${72 + i * 26}px; background: linear-gradient(180deg, var(--color-brand), var(--color-brand-dark)); border-radius: 8px 8px 0 0;`}>{t.pct}%</div>
+              <p class="pt-2 text-sm md:text-base font-semibold leading-tight" style="color: var(--color-ink);">{t.min}+ <span class="block font-normal text-xs md:text-sm">copies</span></p>
+            </li>
+          ))}
+        </ol>
+
+        <ul class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {orderFacts.map((o) => (
+            <li class="ch-card flex sm:flex-col items-center gap-4 sm:gap-2 p-5 sm:text-center">
+              <span class="ch-ico"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={o.icon} /></svg></span>
+              <div><p class="font-bold" style="color: var(--color-ink);">{o.t}</p><p class="text-sm">{o.d}</p></div>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-8 text-center">
+          <a href="/print/" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold" style={btn}>See every edition and order</a>
+          <p class="mt-4">Need 500 or more? <MailtoLink email="hello@spiritmediapublishing.com" subject="FHB church order (500+)" class="font-semibold hover:underline" style={link}>Contact us</MailtoLink> or call <a href="tel:+18888003744" class="font-semibold hover:underline" style={link}>+1 888 800 3744</a>.</p>
         </div>
       </div>
     </Section>
 
     <Section variant="soft">
-      <div class="max-w-3xl mx-auto" style="font-family: var(--font-sans); color: var(--color-muted);">
-        <h2 class="text-2xl md:text-3xl font-light mb-2" style={h2}>Bibles in print for your church</h2>
-        <p class="leading-relaxed mb-5">Order direct and mix editions freely: the Pastor's Bible for your staff, a Teen Bible for the youth group, a Recovery Bible for the ministry that needs it. The more copies, the lower the price.</p>
-        <table class="w-full text-left mb-5" style="border-collapse: collapse;">
-          <thead>
-            <tr style="border-bottom: 1px solid var(--color-hairline);">
-              <th class="py-2 pr-4" style="color: var(--color-ink);">Copies in one order</th>
-              <th class="py-2" style="color: var(--color-ink);">Church volume discount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {tiers.map((t) => (
-              <tr style="border-bottom: 1px solid var(--color-hairline);">
-                <td class="py-2 pr-4">{t.min}+</td>
-                <td class="py-2">{t.pct}% off</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <ul class="space-y-2 mb-6 leading-relaxed">
-          <li>Free standard shipping at any quantity, to over 220 countries.</li>
-          <li>First order? 15% off at checkout. Discounts are not combined: the best one applies.</li>
-          <li>Pay securely by card at checkout. Your order goes to print once it is paid.</li>
-          <li>Need 500 or more? <MailtoLink email="hello@spiritmediapublishing.com" subject="FHB church order (500+)" class="font-semibold hover:underline" style={link}>Contact us</MailtoLink> or call <a href="tel:+18888003744" class="font-semibold hover:underline" style={link}>+1 888 800 3744</a>.</li>
-        </ul>
-        <a href="/print/" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold" style="background-color: var(--color-brand); color: #fff;">See every edition and order</a>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center" style="font-family: var(--font-sans); color: var(--color-muted);">
+        <img src={`${FHB}/print/people-ds004-1200.webp`} alt="Three college students holding the Teen, Chosen and Peace editions of Father's Heart Bible" width="1200" height="800" loading="lazy" decoding="async" class="block w-full h-auto rounded-2xl" />
+        <div>
+          <h2 class="text-3xl md:text-4xl font-light mb-4" style={h2}>For your people, every day</h2>
+          <p class="text-lg leading-relaxed mb-5">In The Believer's Library app, the Father's Heart Bible™ is free for everyone in every language. Members also read and listen to hundreds of Christian books.</p>
+          <img src="https://assets.spiritmediapublishing.com/TBL/brand/lockup-a70-black-2x.png" alt="The Believer's Library by Spirit Media Publishing" width="300" height="46" loading="lazy" decoding="async" class="mb-5" style="width: 260px; height: auto;" />
+          <a href="https://thebelieverslibrary.com/membership?utm_source=fhb&utm_medium=referral" class="font-semibold hover:underline" style={link}>See The Believer's Library membership &rarr;</a>
+        </div>
       </div>
     </Section>
 
     <Section>
-      <div class="max-w-3xl mx-auto" style="font-family: var(--font-sans); color: var(--color-muted);">
-        <h2 class="text-2xl md:text-3xl font-light mb-2" style={h2}>For your people, every day</h2>
-        <p class="leading-relaxed mb-3">In The Believer's Library app, the Father's Heart Bible™ is free for everyone in every language. Members also read and listen to hundreds of Christian books.</p>
-        <p class="leading-relaxed"><a href="https://thebelieverslibrary.com/membership?utm_source=fhb&utm_medium=referral" class="font-semibold hover:underline" style={link}>See The Believer's Library membership &rarr;</a></p>
-      </div>
-    </Section>
-
-    <Section variant="soft">
-      <div id="join" class="max-w-3xl mx-auto" style="font-family: var(--font-sans); color: var(--color-muted); scroll-margin-top: 100px;">
-        <h2 class="text-2xl md:text-3xl font-light mb-2" style={h2}>Become a church partner</h2>
-        <ol class="list-decimal pl-5 space-y-1 mb-6 leading-relaxed">
-          <li>Tell us about your church or ministry below. It takes a minute and costs nothing.</li>
-          <li>We reply personally with your links, the widget and help with any print order.</li>
-          <li>Share the reader link with your church, and your people are reading today.</li>
+      <div id="join" style="font-family: var(--font-sans); color: var(--color-muted); scroll-margin-top: 100px;">
+        <h2 class="text-3xl md:text-4xl font-light mb-8 text-center" style={h2}>Become a church partner</h2>
+        <ol class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
+          {joinSteps.map((j, i) => (
+            <li class="flex sm:flex-col items-center gap-4 sm:gap-2 sm:text-center">
+              <span class="ch-ico"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={j.icon} /></svg></span>
+              <div><p class="text-lg font-bold" style="color: var(--color-ink);">{i + 1}. {j.t}</p><p>{j.d}</p></div>
+            </li>
+          ))}
         </ol>
+        <div class="ch-card overflow-hidden grid grid-cols-1 lg:grid-cols-2">
+          <img src={photo('3991ac4134f2001479bb824b191ab464d8d3284e-8256x5504', 1000, 1100)} alt="People seated in church pews, reading the Bible together" width="1000" height="1100" loading="lazy" decoding="async" class="block w-full h-56 lg:h-full object-cover" />
+          <div class="p-5 md:p-8">
         <form class="church-partner-form" novalidate>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input type="text" name="church" required autocomplete="organization" placeholder="Church or ministry name" aria-label="Church or ministry name" class="w-full px-4 py-3 text-base" style={field} />
@@ -187,11 +318,22 @@ const interests = [
           <button type="submit" class="inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold" style="margin-top: 1rem; width: 100%; background-color: var(--color-brand); color: #fff; border: none; cursor: pointer;">Become a church partner &rarr;</button>
           <p class="church-partner-status text-sm" style="min-height: 1.25rem; margin-top: 0.75rem; text-align: center; color: var(--color-muted);" aria-live="polite"></p>
         </form>
-        <p class="text-sm mt-4">Spirit Media Publishing · <MailtoLink email="hello@spiritmediapublishing.com" class="hover:underline" style={link}>Email us</MailtoLink> · <a href="tel:+18888003744" class="hover:underline" style={link}>+1 888 800 3744</a></p>
+          </div>
+        </div>
+        <p class="text-sm mt-6 text-center">Spirit Media Publishing · <MailtoLink email="hello@spiritmediapublishing.com" class="hover:underline" style={link}>Email us</MailtoLink> · <a href="tel:+18888003744" class="hover:underline" style={link}>+1 888 800 3744</a></p>
       </div>
     </Section>
   </main>
 </Layout>
+
+<style>
+	.ch-card { background: var(--color-surface-lowest); border: 1px solid #eadfe2; border-radius: 16px; box-shadow: 0 10px 28px -18px rgba(47, 49, 49, .45); }
+	.ch-dot { width: 9px; height: 9px; border-radius: 50%; background: #c9c9c9; display: block; }
+	.ch-ico { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #fdf2f5; color: var(--color-brand); }
+	.ch-ico svg { width: 1.75rem; height: 1.75rem; }
+	.ch-book { transition: transform .2s; }
+	.ch-book:hover { transform: translateY(-4px); }
+</style>
 
 <script>
 	for (const form of document.querySelectorAll<HTMLFormElement>('.church-partner-form')) {
