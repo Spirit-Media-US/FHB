@@ -119,7 +119,7 @@ export const WORD_MEANINGS: WordMeaning[] = [
 		title: 'What does wisdom mean in the Bible?',
 		blurb:
 			'Living skilfully in our Father’s world — chokmah and sophia, Proverbs, and Christ our wisdom.',
-		img: 'https://cdn.sanity.io/images/rusi1hyi/production/c42c2fd1d784331411250317010d54a0cfac62cc-5959x3724.jpg',
+		img: 'https://cdn.sanity.io/images/rusi1hyi/production/c906cf46c05346c5f7e7a2082140e09fb8792b35-2400x1600.jpg',
 	},
 	{
 		slug: 'mercy',

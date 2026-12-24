@@ -29,7 +29,7 @@ export const GUIDES: GuideEntry[] = [
 		title: 'How to Study the Bible',
 		blurb:
 			'A simple observe–interpret–apply method for beginners — read in context and study for the Father’s heart.',
-		img: 'https://cdn.sanity.io/images/rusi1hyi/production/c42c2fd1d784331411250317010d54a0cfac62cc-5959x3724.jpg',
+		img: 'https://cdn.sanity.io/images/rusi1hyi/production/c906cf46c05346c5f7e7a2082140e09fb8792b35-2400x1600.jpg',
 	},
 	{
 		slug: 'how-to-understand-the-bible',
@@ -78,7 +78,7 @@ export const GUIDES: GuideEntry[] = [
 		title: 'Ministries Intentional about our Father’s Heart',
 		blurb:
 			'A curated, honest list of ministries and teachers intentional about our Father’s heart — from the Woods and George LaDu to Fatherheart Ministries.',
-		img: 'https://cdn.sanity.io/images/rusi1hyi/production/c42c2fd1d784331411250317010d54a0cfac62cc-5959x3724.jpg',
+		img: 'https://cdn.sanity.io/images/rusi1hyi/production/c906cf46c05346c5f7e7a2082140e09fb8792b35-2400x1600.jpg',
 	},
 	{
 		slug: 'healing-the-father-wound',
