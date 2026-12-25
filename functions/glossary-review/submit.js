@@ -1,3 +1,5 @@
+import { wrapHtml } from '../_lib/email-shell.js';
+
 // POST /api/glossary-review — native reviewers submit approval or corrections
 // for a language's FHB key-term glossary (/glossary-review/<lang> pages).
 // GET  /api/glossary-review — aggregate per-language status for the index badges.
@@ -157,14 +159,17 @@ export async function onRequestPost({ request, env }) {
 	// spam). GHL delivery stays as the fallback so a notify outage can't
 	// silently drop the alert.
 	const kevinSubject = `Glossary ${r.verdict === 'approved' ? 'APPROVED ✓' : 'corrections ✎'} — ${r.language} (${r.lang})`;
-	const kevinHtml =
+	// THE one email shell, FHB brand (Kevin L5677); words unchanged
+	const kevinHtml = wrapHtml(
 		`<p><strong>${esc(r.language)}</strong> glossary review received.</p>` +
-		`<p>Verdict: <strong>${r.verdict.toUpperCase()}</strong><br>` +
-		`Reviewer: ${esc(r.name)} &lt;${esc(r.email)}&gt;<br>` +
-		`Page: <a href="https://fathersheartbible.com/glossary-review/${r.lang}/">glossary-review/${r.lang}</a></p>` +
-		(r.notes.trim()
-			? `<p><strong>Notes:</strong><br>${esc(r.notes)}</p>`
-			: '<p>No notes — approved as drafted.</p>');
+			`<p>Verdict: <strong>${r.verdict.toUpperCase()}</strong><br>` +
+			`Reviewer: ${esc(r.name)} &lt;${esc(r.email)}&gt;<br>` +
+			`Page: <a href="https://fathersheartbible.com/glossary-review/${r.lang}/">glossary-review/${r.lang}</a></p>` +
+			(r.notes.trim()
+				? `<p><strong>Notes:</strong><br>${esc(r.notes)}</p>`
+				: '<p>No notes — approved as drafted.</p>'),
+		'fhb',
+	);
 	let kevinNotified = false;
 	if (env.INTERNAL_NOTIFY_SECRET) {
 		try {
@@ -199,16 +204,19 @@ export async function onRequestPost({ request, env }) {
 		env,
 		reviewerId,
 		`Thank you — your ${r.language} review of the Father's Heart Bible glossary`,
-		`<p>Dear ${esc(r.name)},</p>` +
-			`<p>Thank you for reviewing the ${esc(r.language)} key-term glossary for the Father's Heart Bible™. ` +
-			(r.verdict === 'approved'
-				? `Your approval opens the door for ${esc(r.language)} Scripture translation to begin — the book of Genesis and the Gospel of John are first.`
-				: `Your corrections are exactly what this review exists for — they will be applied and you may be asked to take one more look.`) +
-			`</p><p>Because of you, readers in your language will meet our Father in words that sound like home.</p>` +
-			`<p>With gratitude,<br>Kevin White<br>Father's Heart Bible™</p>` +
-			`<div style="height:144px"></div>` +
-			`<p style="font-size:12px;color:#888">Want to change how you receive these emails?<br>` +
-			`You can <a href="${UNSUB}"><strong>unsubscribe from this list.</strong></a></p>`,
+		wrapHtml(
+			`<p>Dear ${esc(r.name)},</p>` +
+				`<p>Thank you for reviewing the ${esc(r.language)} key-term glossary for the Father's Heart Bible™. ` +
+				(r.verdict === 'approved'
+					? `Your approval opens the door for ${esc(r.language)} Scripture translation to begin — the book of Genesis and the Gospel of John are first.`
+					: `Your corrections are exactly what this review exists for — they will be applied and you may be asked to take one more look.`) +
+				`</p><p>Because of you, readers in your language will meet our Father in words that sound like home.</p>` +
+				`<p>With gratitude,<br>Kevin White<br>Father's Heart Bible™</p>` +
+				`<div style="height:144px"></div>` +
+				`<p style="font-size:12px;color:#888">Want to change how you receive these emails?<br>` +
+				`You can <a href="${UNSUB}"><strong>unsubscribe from this list.</strong></a></p>`,
+			'fhb',
+		),
 	);
 
 	return json({ ok: true });
