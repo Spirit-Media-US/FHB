@@ -110,7 +110,7 @@ test('Who Am I? facts are the spec sheet ones', () => {
 	);
 });
 
-test('US first order: PB $15.99 + HB $24.99 lines with the first-order coupon, book metadata with ISBN/format/country/date', async () => {
+test('US first order: PB $15.99 + HB $24.99 at list, no first-order coupon (315), book metadata with ISBN/format/country/date', async () => {
 	const r = await post({ counts: { [PB]: 2, [HB]: 1 }, country: 'US', email: 'new@buyer.org' });
 	assert.equal(r.status, 200, JSON.stringify(r.json));
 	assert.deepEqual(
@@ -120,7 +120,7 @@ test('US first order: PB $15.99 + HB $24.99 lines with the first-order coupon, b
 			[1, 2499],
 		],
 	);
-	assert.equal(r.s['discounts[0][promotion_code]'], 'promo_1', 'books take the first-order coupon (Kevin 2026-11-14)');
+	assert.equal(r.s['discounts[0][promotion_code]'], undefined, 'the first-order 15% is for Bibles only (315, Kevin L5692)');
 	assert.equal(r.s['metadata[book_lines]'], '2');
 	assert.match(
 		r.s['metadata[book_1]'],
@@ -131,7 +131,7 @@ test('US first order: PB $15.99 + HB $24.99 lines with the first-order coupon, b
 	assert.match(r.s['metadata[book_2]'], /isbn=9798893075601\|format=Hardback/);
 });
 
-test('beside a Bible on a first order: one coupon covers both (same offer)', async () => {
+test('beside a Bible on a first order: the Bible takes 15% per unit, the book stays at list, no coupon (315)', async () => {
 	const r = await post({
 		counts: { 'teen-pb': 1, [PB]: 1 },
 		country: 'US',
@@ -139,15 +139,16 @@ test('beside a Bible on a first order: one coupon covers both (same offer)', asy
 	});
 	assert.equal(r.status, 200, JSON.stringify(r.json));
 	assert.equal(lines(r.s).find((x) => /Who Am I/.test(x.name)).unit, 1599);
-	assert.equal(r.s['discounts[0][promotion_code]'], 'promo_1');
+	assert.equal(r.s['discounts[0][promotion_code]'], undefined);
+	assert.equal(r.s['metadata[offer]'], 'first_order', 'the Bible still takes its first-order 15%');
 	assert.equal(r.s['metadata[book_lines]'], '1');
 });
 
-test('abroad (GB, measured wai_pb), first order: 15% off per unit + handling line, net measured in metadata', async () => {
+test('abroad (GB, measured wai_pb), first order: list price (315) + handling line, net measured in metadata', async () => {
 	const r = await post({ counts: { [PB]: 1 }, country: 'GB', email: 'new@buyer.org' });
 	assert.equal(r.status, 200, JSON.stringify(r.json));
 	const l = lines(r.s);
-	assert.equal(l.find((x) => /Who Am I/.test(x.name)).unit, 1359);
+	assert.equal(l.find((x) => /Who Am I/.test(x.name)).unit, 1599);
 	assert.match(r.s['metadata[book_1]'], /country=GB\|date=\d{4}-\d{2}-\d{2}\|net_usd=\d+\.\d{2}$/);
 });
 
