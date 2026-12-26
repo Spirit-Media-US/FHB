@@ -67,16 +67,16 @@ test('facts: SKU, ISBN and list price are the measured ones', () => {
 	assert.equal(f.list_cents, 999);
 });
 
-// SAME OFFER ON BOTH SITES (Kevin 2026-11-14): a first order takes 15% on books too (US: the WELCOME15 coupon).
-test('1 copy, first order: $9.99 list with the first-order coupon (books take the 15% like Bibles)', async () => {
+// 315 (Kevin L5692, rule L4316): the first-order 15% is for FHB Bible editions only; a book stays at list.
+test('1 copy, first order: $9.99 list, NO first-order coupon (the 15% is for Bibles only)', async () => {
 	const r = await post({ counts: { [BI]: 1 }, country: 'US', email: 'new@buyer.org' });
 	assert.equal(r.status, 200, JSON.stringify(r.json));
 	const l = lines(r.s);
 	assert.equal(l.length, 1);
 	assert.deepEqual([l[0].qty, l[0].unit], [1, 999]);
 	assert.match(l[0].name, /Beloved Identity/);
-	assert.equal(r.s['discounts[0][promotion_code]'], 'promo_1', 'first-order coupon on the book');
-	assert.equal(r.s['metadata[offer]'], 'first_order');
+	assert.equal(r.s['discounts[0][promotion_code]'], undefined, 'no first-order coupon on a book');
+	assert.notEqual(r.s['metadata[offer]'], 'first_order');
 	assert.equal(r.s['metadata[total]'], '1');
 	assert.equal(r.s['metadata[breakdown]'], `${BI}:1`);
 });
@@ -127,20 +127,19 @@ test('every Bible tier is unchanged by the book being in the cart (and absent)',
 	}
 });
 
-test('first order: the 15% applies to Bibles and books alike (US coupon; abroad per unit)', async () => {
+test('first order: the 15% applies to the Bible only, the book stays at list (per unit, US and abroad)', async () => {
 	const mixed = await post({ counts: { [BIBLE]: 1, [BI]: 2 }, country: 'US', email: 'new@buyer.org' });
-	assert.equal(mixed.s['discounts[0][promotion_code]'], 'promo_1', 'US: one order-wide coupon covers the book too');
+	assert.equal(mixed.s['discounts[0][promotion_code]'], undefined, 'US: an order-wide coupon would cut the book too');
 	assert.equal(mixed.s['metadata[offer]'], 'first_order');
+	assert.equal(lines(mixed.s).find((l) => !isBi(l)).unit, unitAfter(BIBLE_LIST, 15), 'US: Bible 15% off per unit');
+	assert.equal(lines(mixed.s).find(isBi).unit, 999, 'US: book at list');
 	const abroad = await post({ counts: { [BIBLE]: 1, [BI]: 2 }, country: 'DE', email: 'new@buyer.org' });
 	assert.equal(abroad.s['discounts[0][promotion_code]'], undefined, 'abroad: per unit, never a coupon');
 	assert.equal(lines(abroad.s).find((l) => !isBi(l) && !/handling/i.test(l.name)).unit, unitAfter(BIBLE_LIST, 15));
-	// NEVER ABOVE LIST (SMP master e07b389, synced c484f53c; Kevin L803 accuracy): to DE the 15% book is $8.49 + $7.99
-	// handling = $16.48, list is $9.99 + $5.99 = $15.98, so the line is charged at list. The Bible still gets its 15%.
-	assert.equal(lines(abroad.s).find(isBi).unit, 999, 'DE: 15% would cost more after handling -> list price');
-	// Where the 15% does save (CA: $8.49 + $5.99 = $14.48 < $9.99 + $4.99 = $14.98) the book gets it per unit.
+	assert.equal(lines(abroad.s).find(isBi).unit, 999, 'DE: book at list');
 	const ca = await post({ counts: { [BIBLE]: 1, [BI]: 2 }, country: 'CA', email: 'new@buyer.org' });
 	assert.equal(ca.s['discounts[0][promotion_code]'], undefined, 'abroad: per unit, never a coupon');
-	assert.equal(lines(ca.s).find(isBi).unit, unitAfter(999, 15), 'CA: book 15% off per unit');
+	assert.equal(lines(ca.s).find(isBi).unit, 999, 'CA: book at list');
 });
 
 test('empty and bad carts still refused', async () => {
