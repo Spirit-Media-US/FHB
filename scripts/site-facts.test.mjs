@@ -57,6 +57,28 @@ for (const name of ['llms.txt', 'llms-full.txt']) {
 	});
 }
 
+// ── who made it and how it was reviewed: the llms files say what /overview/ says (2026-12-31) ─────
+// AI engines repeated "Father's Heart Bible LLC", "lead translator" and "interpretive translation"
+// back to readers; those words came from our own older copy. Kevin's credit sentence is of 2026-10-26.
+const CREDIT = 'The rules and every interpretive decision are the work of Spirit Media Publishing led by Kevin White, Editor';
+const REVIEWED = 'Independent scholars in India, Nepal, the UK, the USA and other countries have reviewed the text';
+const RETIRED = /committee|review is ongoing|lead translator|Bible LLC|interpretive (English )?translation|work of Kevin White/i;
+const flat = (s) => s.replace(/\s+/g, ' ');
+
+test('the overview page carries the credit and review sentences the llms files repeat', () => {
+	const page = flat(fs.readFileSync(path.join(ROOT, 'src/pages/overview.astro'), 'utf8'));
+	assert.ok(page.includes(CREDIT), 'credit sentence');
+	assert.ok(page.includes(REVIEWED), 'review sentence');
+});
+for (const name of ['llms.txt', 'llms-full.txt']) {
+	test(`${name}: approved credit and review wording, no retired wording`, () => {
+		const text = flat(fs.readFileSync(path.join(ROOT, 'public', name), 'utf8'));
+		assert.ok(text.includes(CREDIT), 'credit sentence');
+		assert.ok(text.includes(REVIEWED), 'review sentence');
+		assert.equal(text.match(RETIRED)?.[0], undefined);
+	});
+}
+
 test('llms.txt: roster count is generated, and the online table matches the online source', () => {
 	const text = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf8');
 	const { text: out } = applyFacts(text, facts, 'llms.txt');
