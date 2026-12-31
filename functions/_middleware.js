@@ -11,6 +11,7 @@
 // instant. To change a time after deploy, edit here and redeploy. Remove the
 // entry once a post is permanently live (harmless to leave; it just no-ops).
 import { pagesDevRedirectTarget } from './_lib/pagesdev-redirect.js';
+import { withPreviewNotes } from './_lib/preview-notes.js';
 
 const GATED = [
 	// "The Father of Honor" — go live Wed 2026-06-24 09:00 ET (13:00 UTC)
@@ -20,11 +21,24 @@ const GATED = [
 	// (The Tools/Wisdom post goes live immediately — no embargo — so it is not gated.)
 ];
 
+// Preview Comment button (Kevin 2026-12-31): preview hosts + a browser that opened his private link only; on any other
+// host or browser the page is exactly what serve() returns. Gate: functions/_lib/preview-notes.js (copy of SMP's).
 export async function onRequest(context) {
+	const { request, env, next } = context;
+	return withPreviewNotes(request, env, (r) =>
+		serve({ request: r, next: r === request ? next : () => next(r) }),
+	);
+}
+
+async function serve(context) {
 	const { request, next } = context;
 	// 2mp: production alias (fathersheartbible.pages.dev) -> 301 to the real domain; preview aliases untouched.
 	const pd = pagesDevRedirectTarget(request.url, request.headers);
-	if (pd) return new Response(null, { status: 301, headers: { Location: pd, 'Cache-Control': 'public, max-age=3600' } });
+	if (pd)
+		return new Response(null, {
+			status: 301,
+			headers: { Location: pd, 'Cache-Control': 'public, max-age=3600' },
+		});
 	const url = new URL(request.url);
 	const path = url.pathname;
 	const now = Date.now();
