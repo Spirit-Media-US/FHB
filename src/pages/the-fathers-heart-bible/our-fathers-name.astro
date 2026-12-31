@@ -1,0 +1,278 @@
+---
+// PREVIEW-ONLY DRAFT (Kevin 2026-12-31 ~03:59Z, brief G). NOT approved, noindex, linked from nowhere.
+// Scholar-level reference: how Jesus names our Father, and how FHB renders the divine names.
+// Verse text and source phrases live in src/data/our-fathers-name.json; each was checked against the
+// live reader, MorphGNT/SBLGNT and OSHB/WLC. Re-check them if the locked text changes.
+// To publish: get his approval, remove the draft note, the WAIT marks (here, in the JSON and in llms-full.txt), `noindex` and the PAGE_EXEMPT line.
+import data from '../../data/our-fathers-name.json' with { type: 'json' };
+import Layout from '../../layouts/Layout.astro';
+import { fitDescription, fitTitle } from '../../lib/seoFit';
+
+const PAGE_URL = 'https://fathersheartbible.com/the-fathers-heart-bible/our-fathers-name/';
+const TITLE = "Our Father's Name: What Jesus Taught, in Greek and Hebrew";
+const DESCRIPTION =
+	"What Jesus taught about our Father's name, passage by passage, and how the Father's Heart Bible renders Elohim, YHWH, Theos, Kyrios, Pater and Abba.";
+const RULES =
+	'https://assets.spiritmediapublishing.com/FHB/scholars/fhb-a2-complete-translation-rules-2026-10-28.pdf';
+const curly = (s: string) =>
+	s
+		.replace(/(^|[\s(—])"/g, '$1“')
+		.replace(/"/g, '”')
+		.replace(/(^|[\s(—“])'/g, '$1‘')
+		.replace(/'/g, '’');
+const a = (href: string, words: string) => `<a href="${href}">${words}</a>`;
+const v = (path: string, words: string) => a(`/read/${path}/`, words);
+
+const WAIT = '<span class="await">Awaiting Kevin’s approval</span> ';
+
+const GROUPS = [
+	{
+		id: 'jesus',
+		title: 'What Jesus taught',
+		intro: 'Jesus addresses the Father, speaks of Him, and says that He has made His name known.',
+		rows: data.jesus,
+	},
+	{
+		id: 'apostles',
+		title: 'What His apostles passed on',
+		intro: 'The Spirit gives restored children the same word Jesus prayed.',
+		rows: data.apostles,
+	},
+	{
+		id: 'old-testament',
+		title: 'Where the Old Testament already calls Him Father',
+		intro:
+			'These passages use the Hebrew word for father, אָב (av), or call Israel His son. They are few beside the thousands of places that use the name YHWH or the word Elohim, and we do not claim otherwise.',
+		rows: data.ot,
+	},
+];
+
+const WORDS = [
+	{
+		w: 'אֱלֹהִים',
+		lang: 'he',
+		t: 'Elohim',
+		means: 'The ordinary Hebrew word for God or gods; plural in form. It does not mean “father.”',
+		fhb: `“Our Father” where the Father is the One in view. “God” stays on the lips of those who hold Him at a distance, and in some fixed phrases.`,
+		ex: `${v('genesis/1', 'Genesis 1:1')} “In the beginning, our Heavenly Father created the heavens and the earth.” ${v('genesis/3', 'Genesis 3:1')}, the serpent: “Did God really say…?” ${v('exodus/3', 'Exodus 3:15')} keeps “the God of Abraham, Isaac, and Jacob.”`,
+	},
+	{
+		w: 'יהוה',
+		lang: 'he',
+		t: 'YHWH',
+		means:
+			'The personal name of the God of Israel. Many English Bibles print “the LORD.” It does not mean “father.”',
+		fhb: 'A form of “Father” that fits the speaker: “our,” “my” or “your Father.” The name itself is never printed in the Bible text. “The LORD” is kept in 56 verses, nearly all on the lips of outsiders. Where the New Testament identifies the Lord Jesus, He is named.',
+		ex: `${v('psalms/23', 'Psalm 23:1')} “My Father is my shepherd; I lack nothing.” ${v('1-kings/5', '1 Kings 5:7')}, Hiram: “The LORD be praised today…”`,
+	},
+	{
+		w: 'θεός',
+		lang: 'el',
+		t: 'Theos',
+		means: 'The ordinary Greek word for God or a god. It does not mean “father.”',
+		fhb: '“Our Father” where the Father is meant, above all where He is set beside the Son. “God” is kept where the Son is called God, and where the verse says who the one God is.',
+		ex: `${v('john/1', 'John 1:1')} “In the beginning was the Word, and the Word was with our Father, and the Word was God.” ${v('john/20', 'John 20:28')} “My Lord and my God!”`,
+	},
+	{
+		w: 'κύριος',
+		lang: 'el',
+		t: 'Kyrios',
+		means:
+			'Lord, master, owner. The New Testament uses it of Jesus, of the Father, and of human masters.',
+		fhb: '“Lord” of Jesus. Where it stands for YHWH and the Father is meant, a form of “Father.” In a few titles of the Father, “Sovereign.”',
+		ex: `${v('philippians/2', 'Philippians 2:11')} “Jesus Christ is Lord, to the glory of our Father.” ${v('matthew/1', 'Matthew 1:22')} “what our Father had spoken through the prophet.” ${v('acts/17', 'Acts 17:24')} “Sovereign of heaven and earth.”`,
+	},
+	{
+		w: 'πατήρ',
+		lang: 'el',
+		t: 'Pater',
+		means: 'Father.',
+		fhb: '“Father,” with “my,” “your” or “our” as the passage calls for.',
+		ex: `${v('matthew/6', 'Matthew 6:9')} “Our Father in heaven, may your name be honored as holy.”`,
+	},
+	{
+		w: 'Αββα',
+		lang: 'el',
+		t: 'Abba',
+		means:
+			'Aramaic for “father,” written in Greek letters. It stands in three New Testament verses, each time with the Greek for “father” beside it.',
+		fhb: 'Kept as “Abba,” with “Father” beside it, as in the Greek.',
+		ex: `${v('mark/14', 'Mark 14:36')}, ${v('romans/8', 'Romans 8:15')} and ${v('galatians/4', 'Galatians 4:6')}.`,
+	},
+];
+
+const QA = [
+	{
+		id: 'why-our-father',
+		q: 'Why “our Father” where the Hebrew or Greek has a word usually translated “God”?',
+		p: [
+			'Because our rules name the Person the word refers to, not only the word’s dictionary meaning. This is a translation choice, and we say so. Elohim and Theos do not mean “father.”',
+			`Our published reason: “Scripture speaks of one God, revealed in the New Testament as Father, Son and Holy Spirit, and the New Testament shows us which Person is meant. Jesus Himself names the God of Israel as His Father”. The verse is ${v('john/8', 'John 8:54')}. (${a('/overview/', 'Overview for scholars and partners')})`,
+		],
+	},
+	{
+		id: 'why-not-yhwh',
+		q: 'Why is the name YHWH not printed?',
+		p: [
+			`YHWH is a personal name, and its exact pronunciation is uncertain (${a('#sources', 'source 5')}). English Bibles commonly print a title, “the LORD,” in its place. Father’s Heart Bible™ prints “our Father.” Neither is a translation of the name’s letters.`,
+			`${WAIT}The choice is clearest at ${v('exodus/6', 'Exodus 6:3')}. The Hebrew says “my name YHWH.” Our text reads “they didn’t know me by my name, Father.” Hebrew scholars should know that the word there is the name YHWH, not אָב, “father.” Our note tells readers that most English Bibles print “the LORD.”`,
+		],
+	},
+	{
+		id: 'is-father-a-name',
+		q: 'Is “Father” the name Jesus made known in John 17?',
+		p: [
+			`${WAIT}It is how we read the prayer. Jesus says “I revealed your name,” and in the same prayer He calls Him “Father” six times. He taught His disciples to say “Our Father” and, in the same breath, to ask that His name be honored as holy.`,
+			`John does not define the name in so many words, and interpreters explain it in more than one way. Ellicott, for example, takes it as making Him known as the only true God. (${a('#sources', 'Source 7')})`,
+		],
+	},
+	{
+		id: 'daddy',
+		q: 'Does “Abba” mean “Daddy”?',
+		p: [
+			`We do not translate it that way. The idea is generally traced to Joachim Jeremias, who described the word as coming from the speech of small children, though he did not himself say “Daddy.” James Barr answered in 1988 that in Jesus’ time it belonged to familiar speech but “was not a childish expression comparable with ‘Daddy’: it was a more solemn, responsible, adult address to a Father.” (${a('#sources', 'Source 6')})`,
+			'The closeness is plain from who is praying and what He prays, without resting it on a child’s word.',
+		],
+	},
+	{
+		id: 'first-ot',
+		q: 'Does the Old Testament call Him Father?',
+		p: [
+			`Yes, in a small number of places. The Brown-Driver-Briggs lexicon lists Deuteronomy 32:6, Isaiah 63:16 and 64:7, Jeremiah 3:4, 3:19 and 31:9, and Malachi 1:6 and 2:10 for our Father as father of His people, with 2 Samuel 7:14 and Psalm 89:27 for the line of David. (${a('#sources', 'Source 3')}; Hebrew verse numbers)`,
+			'In most other places where our Old Testament says “our Father,” the Hebrew has another word, usually YHWH or Elohim, and the rendering is our choice.',
+		],
+	},
+	{
+		id: 'trinity',
+		q: 'Does this blur the Father and the Son?',
+		p: [
+			`The rules are written to keep them distinct. Where the Son is called God, “God” stays: ${v('john/1', 'John 1:1')}, ${v('john/20', 'John 20:28')} and ${v('hebrews/1', 'Hebrews 1:8')}. Father’s Heart Bible™ confesses one God in three Persons, the Father, the Son and the Holy Spirit. (${a('/overview/#confession', 'What we confess')})`,
+		],
+	},
+	{
+		id: 'what-is-lost',
+		q: 'What can a reader not see in the English?',
+		p: [
+			`Which Hebrew or Greek word stands behind “our Father” in a given verse. In places two terms become one: ${v('deuteronomy/6', 'Deuteronomy 6:4')}, “Hear, Israel: our Father is one,” stands for “YHWH our God, YHWH is one”; ${v('ephesians/4', 'Ephesians 4:6')}, “one Father of all,” for “one God and Father of all”; ${v('john/17', 'John 17:3')}, “the only true Father,” for “the only true God.”`,
+			'For word study, use the Hebrew or Greek text, or a translation that keeps each term separate, alongside this one. Our own rules say that Father’s Heart Bible complements other faithful translations rather than replacing them.',
+		],
+	},
+];
+
+const SOURCES = [
+	`Greek text and word forms: ${a('https://github.com/morphgnt/sblgnt', 'MorphGNT, SBL Greek New Testament edition')}.`,
+	`Hebrew text and word forms: ${a('https://github.com/openscriptures/morphhb', 'Open Scriptures Hebrew Bible')}, built on the Westminster Leningrad Codex.`,
+	`Brown-Driver-Briggs Hebrew lexicon: ${a('https://biblehub.com/hebrew/1.htm', 'av, father')}; ${a('https://biblehub.com/hebrew/430.htm', 'Elohim')}; ${a('https://biblehub.com/hebrew/3068.htm', 'YHWH')}.`,
+	`Thayer’s Greek lexicon: ${a('https://biblehub.com/greek/3962.htm', 'pater')}; ${a('https://biblehub.com/greek/2316.htm', 'theos')}; ${a('https://biblehub.com/greek/2962.htm', 'kyrios')}; ${a('https://biblehub.com/greek/5.htm', 'abba')}.`,
+	`On YHWH, its pronunciation and “the LORD”: ${a('https://www.esv.org/preface/', 'preface to the English Standard Version')}.`,
+	`James Barr, “Abba Isn’t ‘Daddy,’” Journal of Theological Studies 39 (1988), p. 46, as quoted, with a summary of Jeremias, by ${a('https://www.thegospelcoalition.org/article/factchecker-does-abba-mean-daddy/', 'The Gospel Coalition')}. We read the quotation, not the full article.`,
+	`Ellicott’s Commentary on ${a('https://biblehub.com/commentaries/john/17-6.htm', 'John 17:6')}.`,
+	`Older commentaries on ${a('https://biblehub.com/commentaries/malachi/2-10.htm', 'Malachi 2:10')}.`,
+	`Father’s Heart Bible™: ${a('/overview/', 'overview for scholars and partners')} and ${a(RULES, 'The Complete Translation Rules')} (PDF, October 28, 2026). Divine names: rules FHB-1.2-1, 1.2-31, 1.2-35, 4.1-1, 4.3.1-1 and 4.4.1-2.`,
+];
+---
+
+<Layout
+	title={fitTitle(TITLE)}
+	description={fitDescription(DESCRIPTION)}
+	noindex={true}
+	jsonLd={{
+		'@context': 'https://schema.org',
+		'@type': 'WebPage',
+		'@id': PAGE_URL,
+		name: TITLE,
+		description: DESCRIPTION,
+		url: PAGE_URL,
+		inLanguage: 'en-US',
+		about: { '@type': 'Book', '@id': 'https://fathersheartbible.com/#book', name: "Father's Heart Bible" },
+	}}
+>
+	<main id="main-content" style="background-color: var(--color-canvas);">
+		<article class="ofn mx-auto px-5 pt-28 pb-20">
+			<p class="draft">Draft for Kevin. Not live, not in search, not approved.</p>
+			<h1>Our Father’s name: what Jesus taught</h1>
+			<p>Jesus taught us to pray, “Our Father in heaven, may your name be honored as holy.” On the night before He died He prayed, “I revealed your name to those you gave me.” This page sets out those words in Greek, the Hebrew passages behind them, and how Father’s Heart Bible™ carries them into English. It is written for readers who know the languages, and for anyone who wants to check our work.</p>
+			<p>Each entry separates two things: what the Greek or Hebrew word is, and what Father’s Heart Bible™ prints. Where they differ, we say so.</p>
+			<nav aria-label="On this page">
+				<a href="#jesus">What Jesus taught</a>
+				<a href="#apostles">His apostles</a>
+				<a href="#old-testament">Old Testament</a>
+				<a href="#words">Six words</a>
+				<a href="#approach">Our approach</a>
+				<a href="#questions">Questions</a>
+				<a href="#sources">Sources</a>
+			</nav>
+
+			{GROUPS.map((g) => (
+				<section id={g.id}>
+					<h2>{g.title}</h2>
+					<p>{g.intro}</p>
+					{g.rows.map((r) => (
+						<div class="entry">
+							<h3><a href={`/read/${r.path}/`}>{r.ref}</a></h3>
+							<p class="src" lang={r.lang} dir={r.lang === 'he' ? 'rtl' : 'ltr'}>{r.src}</p>
+							<p class="form"><strong>Form:</strong> {r.form}</p>
+							<p class="fhb"><strong>Father’s Heart Bible™:</strong> {curly(r.fhb)}{r.fhb.endsWith(',') && ' …'}</p>
+							<p>{'awaiting' in r && <Fragment set:html={WAIT} />}{r.note}</p>
+						</div>
+					))}
+				</section>
+			))}
+
+			<section id="words">
+				<h2>How Father’s Heart Bible™ renders six words</h2>
+				{WORDS.map((w) => (
+					<div class="entry">
+						<h3>{w.t} <span lang={w.lang} dir={w.lang === 'he' ? 'rtl' : 'ltr'}>{w.w}</span></h3>
+						<p><strong>The word:</strong> {w.means}</p>
+						<p><strong>What we print:</strong> {w.fhb}</p>
+						<p><strong>Examples:</strong> <Fragment set:html={w.ex} /></p>
+					</div>
+				))}
+			</section>
+
+			<section id="approach">
+				<h2>Our approach and process</h2>
+				<p>Father’s Heart Bible™ in Divine Voice™ Color is a complete Bible translation that reveals God as our Father. Where other Bibles use “God” to say what He is, the Father’s Heart Bible™ uses “our Father” to show who He has been all along. In Divine Voice™ Color, the words spoken by our Father show in blue, the words of the Son in red, and the words of the Spirit in purple.</p>
+				<p>On the familiar spectrum from word-for-word to thought-for-thought, Father’s Heart Bible™ is a meaning-based translation: it renders the original in clear, contemporary English, and it makes the Father’s identity, presence, and voice explicit where the text already carries them. It is not a paraphrase, and it is not an adaptation of any existing English Bible.</p>
+				<p>AI language tools rendered the text and footnotes directly from the original Hebrew, Aramaic, and Greek, guided by a written set of 160+ translation rules. The rules and every interpretive decision are the work of Spirit Media Publishing led by Kevin White, Editor. Independent scholars in India, Nepal, the UK, the USA and other countries have reviewed the text. We never stop reviewing, and improvements are always welcome.</p>
+				<p><a href="/overview/">Read the full overview for scholars and partners</a></p>
+			</section>
+
+			<section id="questions">
+				<h2>Questions a scholar will ask</h2>
+				{QA.map((x) => (
+					<div class="entry" id={x.id}>
+						<h3>{x.q}</h3>
+						{x.p.map((h) => <p set:html={h} />)}
+					</div>
+				))}
+			</section>
+
+			<section id="sources">
+				<h2>Sources</h2>
+				<ol>{SOURCES.map((s) => <li set:html={s} />)}</ol>
+				<p>Verses are quoted word for word from the published text at <a href="/read/">fathersheartbible.com/read</a>, checked December 31, 2026.</p>
+			</section>
+		</article>
+	</main>
+</Layout>
+
+<style>
+	.ofn { max-width: 46rem; font-family: var(--font-sans); color: var(--color-ink); font-size: 1.0625rem; line-height: 1.65; overflow-wrap: anywhere; }
+	.ofn h1, .ofn h2, .ofn h3 { font-family: var(--font-serif); line-height: 1.2; }
+	.ofn h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 300; margin-bottom: 1.25rem; }
+	.ofn h2 { font-size: 1.75rem; margin: 3.5rem 0 0.75rem; scroll-margin-top: 6rem; }
+	.ofn h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+	.ofn section, .ofn .entry { scroll-margin-top: 6rem; }
+	.ofn p { margin-bottom: 0.75rem; }
+	.ofn .entry { padding: 1.5rem 0 0.75rem; border-top: 1px solid rgb(0 0 0 / 0.12); }
+	.ofn .src { font-size: 1.35rem; line-height: 1.7; font-family: 'SBL BibLit', 'Noto Serif Hebrew', 'Times New Roman', serif; }
+	.ofn .src[dir='rtl'] { width: fit-content; text-align: right; }
+	.ofn :global(a) { color: var(--color-brand); text-decoration: underline; text-underline-offset: 0.15em; }
+	.ofn nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.5rem; }
+	.ofn ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
+	.ofn li { margin-bottom: 0.5rem; }
+	.ofn :global(.await) { display: inline-block; background: #fff4c2; color: #4a3a00; border-radius: 0.35rem; padding: 0 0.5rem; margin-right: 0.25rem; font-size: 0.875rem; font-weight: 600; }
+	.ofn .draft { background: #fff4c2; color: #4a3a00; border-radius: 0.5rem; padding: 0.5rem 0.9rem; margin-bottom: 2rem; }
+</style>
