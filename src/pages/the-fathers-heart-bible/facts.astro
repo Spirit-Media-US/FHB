@@ -1,0 +1,193 @@
+---
+// PREVIEW-ONLY DRAFT (Kevin 2026-12-31, AEO scope brief D). NOT approved, noindex, linked from nowhere.
+// Answers the statements AI engines get wrong about FHB; see jobs/kevin-doc-20261231/D-scope.md.
+// Blocks with draft: true hold words Kevin has not approved (25-A, the three translation-page answers).
+// Everything else restates /overview/ or the site's own data files. To publish: get his approval,
+// remove the draft labels and `noindex`, then re-read every answer against /overview/.
+import roster from '../../data/language-roster.json' with { type: 'json' };
+import Layout from '../../layouts/Layout.astro';
+import { fitDescription, fitTitle } from '../../lib/seoFit';
+
+const LANGUAGES = roster.languages.length;
+const PAGE_URL = 'https://fathersheartbible.com/the-fathers-heart-bible/facts/';
+const TITLE = "Father's Heart Bible: Facts and Straight Answers";
+const DESCRIPTION =
+	"Who publishes and translated the Father's Heart Bible, which Hebrew and Greek texts it uses, how AI was used, and what the colors mean.";
+
+interface Answer {
+	id: string;
+	q: string;
+	html: string[];
+	draft?: string;
+}
+const link = (href: string, words: string) =>
+	`<a href="${href}" class="hover:underline" style="color: var(--color-brand);">${words}</a>`;
+
+const ANSWERS: Answer[] = [
+	{
+		id: 'what-is-it',
+		q: "What is the Father's Heart Bible?",
+		draft: 'standard description, item 25-A',
+		html: [
+			'Father’s Heart Bible™ in Divine Voice™ Color is a complete Bible translation that reveals God as our Father. Where other Bibles use “God” to say what He is, the Father’s Heart Bible™ uses “our Father” to show who He has been all along. In Divine Voice™ Color, the words spoken by our Father show in blue, the words of the Son in red, and the words of the Spirit in purple.',
+		],
+	},
+	{
+		id: 'publisher',
+		q: "Who publishes the Father's Heart Bible?",
+		html: [
+			'Spirit Media Publishing, the imprint of Spirit Media Inc. Some older web pages name “Father’s Heart Bible LLC” as the publisher. That is out of date.',
+		],
+	},
+	{
+		id: 'translator',
+		q: "Who translated the Father's Heart Bible?",
+		html: [
+			'The translator is Spirit Media Publishing. The editor is Kevin White. The rules and every interpretive decision are the work of Spirit Media Publishing led by Kevin White, Editor.',
+		],
+	},
+	{
+		id: 'translation-or-paraphrase',
+		q: "Is the Father's Heart Bible a translation or a paraphrase?",
+		html: [
+			'It is a translation. It is not a paraphrase, and it is not an adaptation of any existing English Bible. On the familiar spectrum from word-for-word to thought-for-thought, it is a meaning-based translation: it renders the original in clear, contemporary English.',
+		],
+	},
+	{
+		id: 'texts',
+		q: "Which Hebrew and Greek texts is the Father's Heart Bible translated from?",
+		draft: 'first of the three translation-page answers',
+		html: [
+			'The Old Testament is translated from the Masoretic Hebrew and Aramaic text of the Leningrad Codex, the oldest complete Hebrew Bible. The New Testament is translated from the Greek of Nestle-Aland 28 and the UBS fifth edition. The English Standard Version names the same texts in its preface.',
+		],
+	},
+	{
+		id: 'our-father',
+		q: 'Why does it say “our Father” where other Bibles say “the LORD”?',
+		draft: 'second of the three translation-page answers',
+		html: [
+			'The Hebrew has a personal name there, YHWH. “The LORD” is a title that English Bibles use in place of that name. We say “our Father” because that is who He tells us He is. The Hebrew of Isaiah 63:16 says it plainly: “You, YHWH, are our Father.”',
+		],
+	},
+	{
+		id: 'ai',
+		q: "Was the Father's Heart Bible translated by AI?",
+		draft:
+			'third of the three translation-page answers, with one sentence replaced by the wording Kevin gave on October 26',
+		html: [
+			`AI was used, and we say so openly. AI language tools worked from the original Hebrew, Aramaic and Greek under more than 160 written rules. The rules and every interpretive decision are the work of Spirit Media Publishing led by Kevin White, Editor. Scholars in India, Nepal, the UK, the USA and other countries have reviewed the text, and ${link('/overview/#documents', 'every rule is published')} for anyone to read.`,
+		],
+	},
+	{
+		id: 'reviewed',
+		q: 'Has it been reviewed by independent scholars?',
+		html: [
+			`Yes. Independent scholars in India, Nepal, the UK, the USA and other countries have reviewed the text. We never stop reviewing, and improvements are always welcome. ${link('/overview/#how-it-was-reviewed', 'How it was reviewed')}`,
+		],
+	},
+	{
+		id: 'god',
+		q: 'Does it remove the word “God” or change the Trinity?',
+		html: [
+			`No. “God” is kept where Scripture speaks of God as God. Father’s Heart Bible™ stands within historic, Trinitarian Christian belief: one God in three Persons, the Father, the Son and the Holy Spirit. ${link('/overview/#confession', 'What we confess')}`,
+		],
+	},
+	{
+		id: 'colors',
+		q: "What do the colors mean in the Father's Heart Bible?",
+		html: [
+			`In Divine Voice™ Color, the words spoken by our Father show in blue, the words of the Son in red, and the words of the Spirit in purple. ${link('/divine-voice-color/', 'About Divine Voice™ Color')}`,
+		],
+	},
+	{
+		id: 'languages',
+		q: "How many languages is the Father's Heart Bible in?",
+		html: [
+			`${LANGUAGES} languages, including English. Every other language edition is translated from the English Father’s Heart Bible™ with AI assistance.`,
+		],
+	},
+	{
+		id: 'published',
+		q: 'When was it published, and is it complete?',
+		html: [
+			'It was first published online on June 21, 2026, and in print from July 4, 2026. It is the whole Bible: 66 books, 1,189 chapters and 31,087 verses.',
+			`Sixteen verse numbers are not in that count because the modern critical editions of the Greek do not print them. ${link('/overview/#questions', 'Why are some verses missing?')}`,
+		],
+	},
+	{
+		id: 'free',
+		q: "Where can I read or listen to the Father's Heart Bible free?",
+		html: [
+			`Read or listen free at ${link('/read/', 'fathersheartbible.com/read')}. That is the official address. Pages at fathersheartbible.pages.dev are old addresses.`,
+		],
+	},
+];
+---
+
+<Layout
+	title={fitTitle(TITLE)}
+	description={fitDescription(DESCRIPTION)}
+	noindex={true}
+	jsonLd={{
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'WebPage',
+				'@id': PAGE_URL,
+				name: TITLE,
+				description: DESCRIPTION,
+				url: PAGE_URL,
+				inLanguage: 'en-US',
+				about: {
+					'@type': 'Book',
+					'@id': 'https://fathersheartbible.com/#book',
+					name: "Father's Heart Bible",
+				},
+			},
+			{
+				'@type': 'BreadcrumbList',
+				itemListElement: [
+					{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fathersheartbible.com/' },
+					{ '@type': 'ListItem', position: 2, name: "The Father's Heart Bible", item: 'https://fathersheartbible.com/the-fathers-heart-bible/' },
+					{ '@type': 'ListItem', position: 3, name: 'Facts', item: PAGE_URL },
+				],
+			},
+		],
+	}}
+>
+	<main id="main-content" style="background-color: var(--color-canvas);">
+		<article class="mx-auto px-5 pt-28 pb-20" style="max-width: 46rem;">
+			<p class="draft-note">Draft for Kevin. Not live, not in search. Answers marked “Not approved yet” use words still waiting on his decision.</p>
+			<h1 class="text-3xl md:text-5xl font-light mb-5" style="font-family: var(--font-serif); color: var(--color-ink); line-height: 1.15;">Father’s Heart Bible: facts and straight answers</h1>
+			<p class="text-lg leading-relaxed mb-10" style="font-family: var(--font-sans); color: var(--color-muted);">Short answers to the questions people ask most. The full account, with every translation rule, is in <a href="/overview/" class="hover:underline" style="color: var(--color-brand);">the overview for scholars and partners</a>.</p>
+			{ANSWERS.map((a) => (
+				<section id={a.id} class="mb-10">
+					<h2 class="text-xl md:text-2xl font-medium mb-3" style="font-family: var(--font-serif); color: var(--color-ink);">{a.q}</h2>
+					{a.draft && <p class="draft-tag">Not approved yet: {a.draft}</p>}
+					{a.html.map((h) => (
+						<p class="text-lg leading-relaxed mb-3" style="font-family: var(--font-sans); color: var(--color-muted);" set:html={h} />
+					))}
+				</section>
+			))}
+		</article>
+	</main>
+</Layout>
+
+<style>
+	.draft-note,
+	.draft-tag {
+		font-family: var(--font-sans);
+		background: #fff4c2;
+		color: #4a3a00;
+		border-radius: 0.5rem;
+		padding: 0.5rem 0.9rem;
+		font-size: 0.95rem;
+	}
+	.draft-note {
+		margin: 0 0 2rem;
+	}
+	.draft-tag {
+		display: inline-block;
+		margin: 0 0 0.75rem;
+	}
+</style>
