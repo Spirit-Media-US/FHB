@@ -2,13 +2,11 @@
 // /bible-in/netherlands — sourced country page; facts cited in the sources lists below (fetched 2026-10-29).
 // Hero photo: Wikimedia Commons, CC BY 2.5 (file page credited visibly) — self-hosted pre-sized WebP mirrors on R2 (FHB/bible-in-heroes/).
 import CountryBible from '../../components/CountryBible.astro';
-import { GLOBAL_BIBLE_MONTH } from '../../data/globalBibleMonth';
 import { speakersLabel as sp } from '../../data/language-speakers';
-import { gbmCounts } from '../../lib/gbmCounts';
+import readerLanguages from '../../data/reader-languages.json';
 
-// Public language tally computed from the schedule (no typed "50 of 80" to go stale).
-const _gbm = gbmCounts(GLOBAL_BIBLE_MONTH);
-const langTally = `${_gbm.available} of ${_gbm.total}`;
+// Public language tally: the live reader languages (generated file), never typed.
+const langTally = String(readerLanguages.languages.length);
 
 const verses = [
 	{

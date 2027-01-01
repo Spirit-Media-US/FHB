@@ -30,14 +30,17 @@
 // to suggest improvements via the reader's chapter comments (Kevin 2026-10-02, "7").
 import AuthorBio from '../components/AuthorBio.astro';
 import ReviewLink from '../components/ReviewLink.astro';
+import readerLanguages from '../data/reader-languages.json';
 import Layout from '../layouts/Layout.astro';
+import { faqTokenValues } from '../lib/faq-tokens.mjs';
 
 const PAGE_URL = 'https://fathersheartbible.com/tangkhul-bible/'; // trailing slash = the canonical form Layout.astro emits
 const TITLE = "Tangkhul Bible — Read Father's Heart Bible Free Online";
 const DESCRIPTION =
 	'Tangkhul Bible: read Father’s Heart Bible free online — all 66 books, 1,189 chapters, in Tangkhul. No account, no app. A translation revealing our Father.';
 const PUBLISHED = '2026-10-02';
-const MODIFIED = '2026-10-02';
+const MODIFIED = '2027-01-01';
+const { AUDIO_COUNT } = faqTokenValues(readerLanguages);
 
 const READ_NMF = 'https://fathersheartbible.com/read/nmf/';
 
@@ -128,8 +131,7 @@ const FAQS = [
 	},
 	{
 		question: 'Does the Tangkhul Bible have audio?',
-		answer:
-			"Not yet. Audio narration is currently available on the English edition of Father's Heart Bible™. The Tangkhul text is complete and free to read today; Tangkhul narration is not published.",
+		answer: `Not yet. Father's Heart Bible™ has free audio in ${AUDIO_COUNT} languages, and Tangkhul is not one of them yet. The Tangkhul text is complete and free to read today.`,
 	},
 	{
 		question: 'Is the whole Bible available in Tangkhul, or only part of it?',

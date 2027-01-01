@@ -2,13 +2,11 @@
 // /bible-in/hungary — sourced country page; facts cited in the sources lists below (fetched 2026-10-28).
 // Hero photo: Wikimedia Commons, CC BY-SA 4.0 (file page credited visibly) — self-hosted pre-sized WebP mirrors on R2 (FHB/bible-in-heroes/).
 import CountryBible from '../../components/CountryBible.astro';
-import { GLOBAL_BIBLE_MONTH } from '../../data/globalBibleMonth';
 import { speakersLabel as sp } from '../../data/language-speakers';
-import { gbmCounts } from '../../lib/gbmCounts';
+import readerLanguages from '../../data/reader-languages.json';
 
-// Public language tally computed from the schedule (no typed "50 of 80" to go stale).
-const _gbm = gbmCounts(GLOBAL_BIBLE_MONTH);
-const langTally = `${_gbm.available} of ${_gbm.total}`;
+// Public language tally: the live reader languages (generated file), never typed.
+const langTally = String(readerLanguages.languages.length);
 
 const verses = [
 	{
@@ -63,7 +61,7 @@ const faqs = [
 	{
 		question: "Is Father's Heart Bible available in Hungarian?",
 		answer:
-			"Yes. The Hungarian edition is at fathersheartbible.com/read/hu/. Father's Heart Bible is now in " +
+			"Yes. The Hungarian edition is at fathersheartbible.com/read/hu/. Father's Heart Bible is in " +
 			langTally +
 			' languages.',
 	},

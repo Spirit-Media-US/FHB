@@ -5,6 +5,7 @@ import readerEntryLinks from '../data/reader-entry-links.json' with { type: 'jso
 import readerLanguages from '../data/reader-languages.json' with { type: 'json' };
 import { previewsForLanguages } from '../data/translation-previews';
 import Layout from '../layouts/Layout.astro';
+import { fillAudioTokens } from '../lib/faq-tokens.mjs';
 import { tblUtm } from '../lib/tbl.mjs';
 // CountryBible — reusable template for the /bible-in/<country> hub.
 // Each country page (src/pages/bible-in/<slug>.astro) supplies a data object;
@@ -208,11 +209,16 @@ const {
 	translationPreviews = [],
 	verses,
 	keepReadingHtml,
-	faqs,
+	faqs: rawFaqs,
 	ctaMidHeading,
 	ctaMidBodyHtml,
 	ctaBottomBodyHtml,
 } = Astro.props;
+// Audio languages and counts in FAQ answers are tokens filled from the live reader data, never typed.
+const faqs = rawFaqs.map((f) => ({
+	...f,
+	answer: fillAudioTokens(f.answer, readerLanguages, Astro.url.pathname),
+}));
 
 // W7 recipe (unit 6au): <title> <= 60 chars, meta description <= 160 chars, applied centrally so
 // no page can ship an over-length SERP snippet. Searched words stay first; only the tail is trimmed.
@@ -668,7 +674,7 @@ const jsonLd = [collectionSchema, breadcrumbSchema, faqSchema, versesItemList];
 							);
 						})}
 					</ul>
-					<p class="mt-6 text-sm leading-relaxed" style="font-family: var(--font-sans); color: var(--color-muted);">Every language is a door. You can <a href="https://fathersheartbible.com/read/" style="color: var(--color-brand);" class="hover:underline">start reading the editions available today</a>, free. English has verse-by-verse audio.</p>
+					<p class="mt-6 text-sm leading-relaxed" style="font-family: var(--font-sans); color: var(--color-muted);">Every language is a door. You can <a href="https://fathersheartbible.com/read/" style="color: var(--color-brand);" class="hover:underline">start reading the editions available today</a>, free. {fillAudioTokens('{{AUDIO_COUNT}} of them, English included, have free audio.', readerLanguages)}</p>
 					{_previews.length > 0 && <TranslationPreview previews={_previews} />}
 				</div>
 			</section>

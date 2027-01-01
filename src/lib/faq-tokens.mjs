@@ -5,11 +5,29 @@
 // fails instead of publishing "{{...}}" or a wrong number.
 export function faqTokenValues(readerLanguages) {
 	const read = readerLanguages?.languages?.length ?? 0;
-	const audio = readerLanguages?.audioLanguages?.length ?? 0;
+	const narrated = readerLanguages?.audioLanguages ?? [];
+	// lang-audio.json lists only the OTHER languages: English narration is complete and is not in it, so add it.
+	const audio = narrated.length ? new Set(['en', ...narrated]).size : 0;
 	if (!read) throw new Error('faq-tokens: reader-languages.json has no languages');
 	if (!audio) throw new Error('faq-tokens: reader-languages.json has no audioLanguages (regenerate with gen-sitemap-read.mjs)');
 	if (audio > read) throw new Error(`faq-tokens: audio ${audio} exceeds read ${read}`);
 	return { READ_COUNT: String(read), AUDIO_COUNT: String(audio) };
+}
+
+// "{{AUDIO:en,bn}}" -> "English and Bengali". FAIL CLOSED: a language without complete narration throws,
+// so a page can never promise audio that does not exist. "code=Label" overrides the registry name.
+export function fillAudioTokens(text, readerLanguages, where = 'faq') {
+	const narrated = new Set(['en', ...(readerLanguages?.audioLanguages ?? [])]);
+	const names = new Map((readerLanguages?.languages ?? []).map((l) => [l.code, l.name]));
+	const out = text.replace(/\{\{AUDIO:([a-z,=A-Z -]+)\}\}/g, (_, list) => {
+		const labels = list.split(',').map((item) => {
+			const [code, label] = item.trim().split('=');
+			if (!names.has(code) || !narrated.has(code)) throw new Error(`faq-tokens: "${code}" has no complete audio (${where})`);
+			return label ?? names.get(code);
+		});
+		return labels.length < 2 ? labels[0] : `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}`;
+	});
+	return fillFaqTokens(out, faqTokenValues(readerLanguages), where);
 }
 
 export function fillFaqTokens(text, values, where = 'faq') {

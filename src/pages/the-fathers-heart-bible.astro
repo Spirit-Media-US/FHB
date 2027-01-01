@@ -9,6 +9,7 @@ import VoiceChips from '../components/VoiceChips.astro';
 import WaysToReceive from '../components/WaysToReceive.astro';
 import YouVersionBanner from '../components/YouVersionBanner.astro';
 import { LANGUAGE_EDITION_TOTAL } from '../data/language-editions';
+import readerLanguages from '../data/reader-languages.json';
 import {
 	AUDIENCE_EDITION_TOTAL,
 	BOOK_ID,
@@ -17,6 +18,8 @@ import {
 	topLanguages,
 } from '../data/receive';
 import Layout from '../layouts/Layout.astro';
+import { dvcText } from '../lib/dvc-words.mjs';
+import { faqTokenValues } from '../lib/faq-tokens.mjs';
 import { withBrandVariants } from '../lib/fhb-org';
 import { sanityClient, urlFor } from '../lib/sanity';
 import { fitDescription, fitTitle } from '../lib/seoFit';
@@ -126,10 +129,12 @@ const BIBLE_FOR_3AQ: [string, string][] = [
 	['addiction', 'The Bible for Those Facing Addiction'],
 	['fathers', 'The Bible for Fathers'],
 ];
+// Language counts are read from the live reader data, never typed.
+const COUNTS = faqTokenValues(readerLanguages);
 const faqs = [
 	{
 		q: "What kind of translation is Father's Heart Bible™?",
-		a: "Father's Heart Bible™ (FHB) is a complete English translation from the original Hebrew, Aramaic and Greek, first published in 2026. It is a meaning-based translation, not a paraphrase and not an adaptation of any existing English Bible, governed by 160+ written translation rules. Spirit Media Publishing is its translator and publisher.",
+		a: `Father's Heart Bible™ (FHB) is a complete Bible translation that reveals God as our Father, first published in 2026 and now in ${COUNTS.READ_COUNT} languages. The English text was translated from the original Hebrew, Aramaic and Greek. It is a meaning-based translation, not a paraphrase and not an adaptation of any existing English Bible, governed by 160+ written translation rules. Spirit Media Publishing is its translator and publisher.`,
 	},
 	{
 		q: "What is Father's Heart Bible™?",
@@ -173,7 +178,7 @@ const faqs = [
 	},
 	{
 		q: 'Can I read Father’s Heart Bible™ online for free?',
-		a: 'Yes. The whole Bible, Genesis to Revelation, is free to read at fathersheartbible.com/read/ with verse-by-verse audio, and free to hear as an audio Bible on Spotify, Apple Podcasts and YouTube.',
+		a: `Yes. The whole Bible, Genesis to Revelation, is free to read at fathersheartbible.com/read/ in ${COUNTS.READ_COUNT} languages, with free audio in ${COUNTS.AUDIO_COUNT}. The English audio Bible is also free on Spotify, Apple Podcasts and YouTube.`,
 	},
 	{
 		q: 'What editions and formats does it come in?',
@@ -327,9 +332,9 @@ const formatDate = (dateString: string) => {
 			<div style="max-width: 42rem; margin: 0 auto;">
 				<h2 class="text-2xl md:text-3xl font-light mb-4" style="font-family: var(--font-serif); color: var(--color-ink);">The Father&rsquo;s Heart Bible&trade; translation</h2>
 				<p id="translation-answer" style="font-family: var(--font-body); color: var(--color-muted); font-size: 1.1rem; line-height: 1.7; margin: 0 0 0.75rem;">
-					<strong style="color: var(--color-ink);">Father&rsquo;s Heart Bible&trade; (FHB) is a complete English translation of the Bible from the original Hebrew, Aramaic and Greek, first published in 2026, with Spirit Media Publishing as translator and publisher.</strong> It is a meaning-based translation &mdash; not a paraphrase, and not an adaptation of any existing English Bible &mdash; governed by 160+ written translation rules. It differs from other translations in two ways: it reveals God as our Father wherever Scripture does (the covenant name YHWH is rendered &ldquo;our Father&rdquo; by default, and &ldquo;God&rdquo; is kept where Scripture speaks of God as God), and its Divine Voice&trade; Color prints our Father&rsquo;s words in blue, the Son&rsquo;s in red and the Spirit&rsquo;s in purple. All 66 books, 1,189 chapters and 31,087 verses are free to <a href="/read/" style="color: var(--color-brand);">read and hear online</a>.
+					<strong style="color: var(--color-ink);">Father&rsquo;s Heart Bible&trade; (FHB) is a complete Bible translation that reveals God as our Father, first published in 2026 and now in {COUNTS.READ_COUNT} languages, with Spirit Media Publishing as translator and publisher.</strong> The English text was translated from the original Hebrew, Aramaic and Greek. It is a meaning-based translation &mdash; not a paraphrase, and not an adaptation of any existing English Bible &mdash; governed by 160+ written translation rules. It differs from other translations in two ways: it reveals God as our Father wherever Scripture does (the covenant name YHWH is rendered &ldquo;our Father&rdquo; by default, and &ldquo;God&rdquo; is kept where Scripture speaks of God as God), and its Divine Voice&trade; Color prints our Father&rsquo;s words in <strong style="color:#2563eb">blue</strong>, the Son&rsquo;s in <strong style="color:#c8102e">red</strong> and the Spirit&rsquo;s in <strong style="color:#6a3fa0">purple</strong>. All 66 books, 1,189 chapters and 31,087 verses are free to <a href="/read/" style="color: var(--color-brand);">read and hear online</a>.
 				</p>
-				<p style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; margin: 0;">Last updated October 21, 2026 &middot; <a href="#faq" style="color: var(--color-brand);">More questions about the translation</a></p>
+				<p style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; margin: 0;">Last updated January 1, 2027 &middot; <a href="#faq" style="color: var(--color-brand);">More questions about the translation</a></p>
 			</div>
 		</section>
 
@@ -693,9 +698,8 @@ const formatDate = (dateString: string) => {
 							<p
 								class="leading-relaxed"
 								style="font-family: var(--font-sans); color: var(--color-muted);"
-							>
-								{faq.a}
-							</p>
+								set:html={dvcText(faq.a)}
+							></p>
 						</div>
 					))}
 				</div>

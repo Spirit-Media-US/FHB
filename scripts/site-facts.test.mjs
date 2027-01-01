@@ -6,10 +6,11 @@
 //   roster languages         = language-roster.json (the 80 commitment)      ("soon in 80 languages")
 //   audience editions        = AUDIENCE_EDITION_TOTAL (dvc-editions.ts)
 //   canon books/chapters     = bible_structure.json; canon verses = counted from the locked canon
-//   PRINT-EDITION verses     = the printed 2026.6 interior (31,085) — a deliberate, separate fact
-//                              (deploy ruling 2026-10-29, queued unit 2ec): /print and
-//                              src/data/editions/*.json keep it until the Nov 6 print rebuild
-//                              ships; then change PRINT_EDITION_VERSES below to the canon value.
+//   PRINT-EDITION verses     = a book printed from the locked 2026.6 text has 31,085: it lacks
+//                              Numbers 29:40 and Jonah 1:17. The language editions in
+//                              PRINTED_WITH_BOTH_VERSES were read and have them, so 31,087.
+//                              /print speaks of the translation, so it carries the canon value.
+//                              When an edition is reprinted with the two verses, add it to the list.
 // Failure path is proven by the tests at the bottom (an injected wrong number must be caught).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,6 +21,10 @@ import { applyFacts, measureFacts } from './llms-facts.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const PRINT_EDITION_VERSES = 31085;
+// Measured from the interiors 2026-12-29 (pmprint item 405 table).
+const PRINTED_WITH_BOTH_VERSES = new Set(
+	JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/printed-with-both-verses.json'), 'utf8')).files,
+);
 
 const readerLangs = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/reader-languages.json'), 'utf8')).languages;
 const facts = measureFacts(ROOT, { online: readerLangs.length });
@@ -91,11 +96,12 @@ const files = ['src/pages', 'src/components', 'src/layouts', 'src/lib', 'src/dat
 	fs.existsSync(path.join(ROOT, d)) ? walk(path.join(ROOT, d)) : [],
 );
 const rel = (f) => path.relative(ROOT, f);
-const isPrintSurface = (f) => rel(f) === 'src/pages/print.astro' || rel(f).startsWith('src/data/editions/');
+const isPrintSurface = (f) =>
+	rel(f).startsWith('src/data/editions/') && !PRINTED_WITH_BOTH_VERSES.has(path.basename(f, '.json'));
 
 // Counts of languages that are third-party facts about the world or Global Bible Month's own
 // schedule, never ours: leave them alone, but they must be named here.
-const OTHER_LANG_NUMBERS = new Set([30, 50, 69, 200, 500, 700, 795, 1000, 1800, 3600]);
+const OTHER_LANG_NUMBERS = new Set([30, 50, 69, 200, 500, 800, 1000, 1800, 3600]);
 const num = (s) => Number(s.replace(/,/g, ''));
 const N = '(\\d[\\d,]*)';
 

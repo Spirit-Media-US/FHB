@@ -61,7 +61,7 @@ Do not write these into a per-edition file — the template supplies them for al
   the identical 888 pages (the journaling edition is 848pp at 8×10). Only the cover, the opening
   audience page and the three pillar pages differ — verified by diffing the interiors. Never write
   that an edition has its own notes, summaries or prayers. Write instead about who it was made for.
-- Shared numbers, correct: 66 books · 1,189 chapters · 31,085 verses · 1,300+ study notes
+- Shared numbers, correct: 66 books · 1,189 chapters · 31,085 verses in books printed from the 2026.6 text, 31,087 in editions that include Numbers 29:40 and Jonah 1:17 (and online) · 1,300+ study notes
   (1,075 background, 248 revealing the Father, 31 manuscript) · 160+ translation rules
   NEVER write "across 777 chapters". The Bible has 1,189 chapters; 777 was the count of
   chapters that carry at least one note, and stated beside a note total it reads as the

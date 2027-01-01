@@ -22,7 +22,7 @@ export const WORD_MEANINGS: WordMeaning[] = [
 		slug: 'our-father',
 		title: 'Why this Bible says “our Father” instead of “God”',
 		blurb:
-			'The translation decision behind John 3:16 — what changed, what did not, and why every choice is footnoted.',
+			'The translation decision behind John 3:16 — what changed, what did not, and why, with footnotes at key verses.',
 		img: 'https://cdn.sanity.io/images/rusi1hyi/production/13aa1dad19131ca6a30fc703cc787aeda97adc73-3504x2336.jpg',
 	},
 	{

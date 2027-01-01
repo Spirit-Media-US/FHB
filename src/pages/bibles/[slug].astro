@@ -11,6 +11,8 @@ import coverColors from '../../data/cover-colors.json';
 import frontmatter from '../../data/editions/frontmatter.json';
 import shared from '../../data/editions/shared.json';
 import googleBooks from '../../data/google-books-listings.json';
+import printedWithBothVerses from '../../data/printed-with-both-verses.json';
+import { usDeliveryDays } from '../../lib/delivery-days';
 // Kept as direct imports (their exports are used via src/lib/edition-book.ts): Astro orders a page's CSS by
 // its import graph, and dropping these two edges moved the shared order-form stylesheet after the chrome's.
 import '../../data/language-editions';
@@ -39,6 +41,7 @@ import youversion from '../../data/youversion-versions.json';
 //                                     page and the three pillar pages. Read, never retyped.
 import Layout from '../../layouts/Layout.astro';
 import { alternatesFrom } from '../../lib/bibles-hreflang.mjs';
+import { dvcText, dvcWords } from '../../lib/dvc-words.mjs';
 import {
 	BIND,
 	type EditionVariant,
@@ -262,6 +265,9 @@ const binding = ed.binding ?? 'Paperback or Hardback';
 // are MEASURED per cover (src/data/cover-colors.json says how): a pale cover keeps its true colour with a thin dark
 // outline (W3C technique G18), which is legible on the big headings only; small text (the Product details row)
 // stays ink for those. No entry = ink.
+// The printed books differ by two verses, so the shared paragraph takes its total from the list of editions that have both.
+const PRINT_VERSES = printedWithBothVerses.files.includes(ed.slug) ? '31,087' : '31,085';
+const aboutParas = shared.about.map((p) => fillFaqTokens(p, { PRINT_VERSES }, 'shared.about'));
 const cc = (coverColors as Record<string, { title: string; outline: boolean } | string>)[ed.slug];
 const coverTitle = typeof cc === 'object' ? cc : undefined;
 const titleColor: string = coverTitle?.title ?? 'var(--color-ink)';
@@ -392,21 +398,10 @@ if (hn)
 
 // color the COLOUR WORDS, not the sentence around them (Kevin 2026-08-23). The claim is
 // "our Father's words in BLUE" — so BLUE is what should be blue. coloring the whole line
-// makes it decoration; coloring the one word makes it a demonstration. Applied to every
-// paragraph, so it works for the standalone lines and for the sentence that runs them
-// together mid-prose.
-const COLOUR_WORD: Record<string, string> = {
-	BLUE: VOICE.father,
-	RED: VOICE.son,
-	PURPLE: VOICE.spirit,
-};
+// makes it decoration; coloring the one word makes it a demonstration. The rule (upper and
+// lower case, divine-voice wording only) is src/lib/dvc-words.mjs (Kevin 2027-01-01).
 function colorWords(text: string): string {
-	return colourInlineQuotes(
-		text.replace(
-			/\b(BLUE|RED|PURPLE)\b/g,
-			(w) => `<span style="color:${COLOUR_WORD[w]};font-weight:800;">${w}</span>`,
-		),
-	);
+	return colourInlineQuotes(dvcWords(text));
 }
 
 // QUOTED SCRIPTURE IN DIVINE VOICE COLOUR (Kevin 2026-11-14: "Can any of the scriptures shown be blue, red, or
@@ -722,7 +717,7 @@ if (!isLargePrint && pages)
 if (usShip)
 	generatedFaq.push({
 		q: `How soon will the ${ed.name} arrive if I order it as a gift?`,
-		a: `Each copy is printed to order. In the United States, free standard shipping arrives in about ${usShip.handlingDays[0] + usShip.transitDays[0]}–${usShip.handlingDays[1] + usShip.transitDays[1]} business days${usShip.fast ? `, and paid Expedited delivery in about ${usShip.fast.handlingDays[0] + usShip.fast.transitDays[0]}–${usShip.fast.handlingDays[1] + usShip.fast.transitDays[1]}` : ''}. Other countries see their own delivery estimate at checkout.`,
+		a: `Each copy is printed to order. In the United States, free standard shipping takes about ${usDeliveryDays().paperback} business days for a paperback and ${usDeliveryDays().hardcover} for a hardcover${usShip.fast ? `, and paid Expedited delivery in about ${usShip.fast.handlingDays[0] + usShip.fast.transitDays[0]}–${usShip.fast.handlingDays[1] + usShip.fast.transitDays[1]}` : ''}. Other countries see their own delivery estimate at checkout.`,
 	});
 const faqList = [...ed.faq, ...generatedFaq].map((f) => ({
 	...f,
@@ -799,7 +794,7 @@ const metaDescription =
 					<h1 lang={isLang ? ed.lang : undefined} dir={isLang ? ed.dir : undefined} style={`font-family: var(--font-headline); ${titleStyle} font-size: 2.4rem; font-weight: 600; margin: 0 0 0.6rem;`}>{ed.name}</h1>
 					<p style="font-family: var(--font-body); color: var(--color-muted); font-size: 1rem; line-height: 1.55; margin: 0 0 0.6rem;">{ed.sub}</p>
 					{/* Kevin 2026-11-14 item 9 (AEO): one plain answer to "what is it and who is it for" near the top. */}
-					<p style="font-family: var(--font-body); color: var(--color-ink); font-size: 1rem; line-height: 1.55; margin: 0 0 1.2rem;">{`${ed.name} is the complete Father’s Heart Bible™ in Divine Voice™ Color, made for ${ed.audienceNoun}: our Father’s words in blue, the Son’s in red and the Spirit’s in purple.`}</p>
+					<p style="font-family: var(--font-body); color: var(--color-ink); font-size: 1rem; line-height: 1.55; margin: 0 0 1.2rem;" set:html={dvcText(`${ed.name} is the complete Father’s Heart Bible™ in Divine Voice™ Color, made for ${ed.audienceNoun}: our Father’s words in blue, the Son’s in red and the Spirit’s in purple.`)}></p>
 					<div class="flex flex-wrap items-center gap-2 mb-5">
 						<span style={`font-family: var(--font-sans); font-weight: 800; font-size: 1.1rem; letter-spacing: 0.06em; color: ${VOICE.father}; background: #fff; border: 2px solid ${VOICE.father}; padding: 0.35rem 0.8rem; border-radius: 6px; line-height: 1;`}>FATHER</span>
 						<span style={`font-family: var(--font-sans); font-weight: 800; font-size: 1.1rem; letter-spacing: 0.06em; color: ${VOICE.son}; background: #fff; border: 2px solid ${VOICE.son}; padding: 0.35rem 0.8rem; border-radius: 6px; line-height: 1;`}>SON</span>
@@ -859,7 +854,7 @@ const metaDescription =
 					<p style="font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.7; color: var(--color-ink); margin: 0;" set:html={hookHtml}></p>
 					<a href={ed.hook.href} style="display: inline-block; font-family: var(--font-sans); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.03em; color: var(--color-brand); margin: 1rem 0 0; text-decoration: none;">{ed.hook.ref} (FHB)</a>
 				</div>
-				<p style="font-family: var(--font-body); color: var(--color-muted); font-size: 1rem; line-height: 1.65; margin: 1.5rem 0 0;">{ed.hook.note}</p>
+				<p style="font-family: var(--font-body); color: var(--color-muted); font-size: 1rem; line-height: 1.65; margin: 1.5rem 0 0;" set:html={dvcText(ed.hook.note, { size: '19px' })}></p>
 			</div>
 		</Section>
 		{isLang && featuredVerses.length > 0 && (
@@ -957,7 +952,7 @@ const metaDescription =
 					{ed.listing.features.map((f) => (
 						<div class="flex items-start gap-3">
 							<span aria-hidden="true" style="color: #3f3f46; font-weight: 700; line-height: 1.6;">·</span>
-							<span style="font-family: var(--font-body); color: var(--color-ink); font-size: 1rem; line-height: 1.6;">{f}</span>
+							<span style="font-family: var(--font-body); color: var(--color-ink); font-size: 1rem; line-height: 1.6;" set:html={dvcText(f, { size: '19px' })}></span>
 						</div>
 					))}
 				</div>
@@ -1013,7 +1008,7 @@ const metaDescription =
 			<div class="max-w-3xl mx-auto">
 				{ed.listing.long.map((sec) => ({ ...sec, body: sec.body.filter((p) => !shortSet.has(paraKey(p))) })).filter((sec) => sec.body.length).map((sec) => (
 					<div class="mb-8">
-						{sec.h && (<h2 dir={isLang ? 'auto' : undefined} style="font-family: var(--font-headline); color: var(--color-ink); font-size: 1.5rem; font-weight: 600; margin: 0 0 0.8rem;">{sec.h}</h2>)}
+						{sec.h && (<h2 dir={isLang ? 'auto' : undefined} style="font-family: var(--font-headline); color: var(--color-ink); font-size: 1.5rem; font-weight: 600; margin: 0 0 0.8rem;" set:html={dvcText(sec.h, { weight: 'inherit' })}></h2>)}
 						{sec.body.map((para) => (
 							<p dir={isLang ? 'auto' : undefined} style="font-family: var(--font-body); color: var(--color-ink); font-size: 1.02rem; line-height: 1.7; margin: 0 0 0.9rem;" set:html={colorWords(para)}></p>
 						))}
@@ -1028,7 +1023,7 @@ const metaDescription =
 				{ed.translationStatement && (
 					<p style="font-family: var(--font-body); color: var(--color-ink); font-size: 1.02rem; line-height: 1.7; margin: 0 0 0.9rem; font-weight: 600;">{ed.translationStatement}</p>
 				)}
-				{shared.about.map((para) => (
+				{aboutParas.map((para) => (
 					<p style="font-family: var(--font-body); color: var(--color-ink); font-size: 1.02rem; line-height: 1.7; margin: 0 0 0.9rem;">{para}</p>
 				))}
 
@@ -1068,7 +1063,7 @@ const metaDescription =
 				<h3 style="font-family: var(--font-headline); color: var(--color-ink); font-size: 1.1rem; font-weight: 600; margin: 2.6rem 0 0.7rem;">Also known as</h3>
 				<div class="flex flex-wrap gap-2">
 					{visibleKeywords.map((k) => (
-						<span lang={isLang && (/[^\x00-\x7F]/.test(k) || /\b(biblia|bibel|bijbel|bíblia)\b/i.test(k)) ? ed.lang : undefined} style="font-family: var(--font-sans); font-size: 0.82rem; color: #52525b; background: #fbe7f0; border: 1px solid #f0c4d8; border-radius: 999px; padding: 0.3rem 0.75rem;">{k}</span>
+						<span lang={isLang && (/[^\x00-\x7F]/.test(k) || /\b(biblia|bibel|bijbel|bíblia)\b/i.test(k)) ? ed.lang : undefined} style="font-family: var(--font-sans); font-size: 0.82rem; color: #52525b; background: #fbe7f0; border: 1px solid #f0c4d8; border-radius: 999px; padding: 0.3rem 0.75rem;" set:html={dvcText(k, { plate: true })}></span>
 					))}
 				</div>
 			</div>
@@ -1092,7 +1087,7 @@ const metaDescription =
 						<details class="faq-item rounded-2xl" style="background-color: #fff; border: 1px solid #c4c4cc; overflow: hidden;">
 							{/* Kevin 2026-11-14: gray text on white with a gray frame, like the order choices */}
 							<summary class="flex items-center justify-between gap-4 px-5 py-4 font-semibold" style="font-family: var(--font-sans); color: #3f3f46; background: #fff;">
-								<span>{f.q}</span>
+								<span set:html={dvcText(f.q, { weight: 'inherit' })}></span>
 							</summary>
 							<div class="px-5 pb-5 -mt-1">
 								<p style="font-family: var(--font-body); color: var(--color-muted); font-size: 0.95rem; line-height: 1.6;" set:html={colorWords(f.a)}></p>

@@ -8,18 +8,20 @@ import { GLOBAL_BIBLE_MONTH } from '../data/globalBibleMonth';
 // src/data/globalBibleMonth.ts (generated from claude-config/jobs/state/dbl-nov-30in30.json):
 // a language links to its /read/<code>/ hub ONLY when status is 'readable'. Never "new" for FHB.
 import { readLangHref } from '../data/language-editions';
+import readerLanguages from '../data/reader-languages.json';
 import Layout from '../layouts/Layout.astro';
-import { gbmCounts } from '../lib/gbmCounts';
+import { faqTokenValues } from '../lib/faq-tokens.mjs';
 import { fitDescription, fitTitle } from '../lib/seoFit';
 
 const PAGE_URL = 'https://fathersheartbible.com/global-bible-month/';
-// Counts are computed from the schedule (src/lib/gbmCounts.ts): no typed 50 / 30 / 80.
-const { available: AVAILABLE, remaining: REMAINING, total: TOTAL } = gbmCounts(GLOBAL_BIBLE_MONTH);
+// Counts are read from the live reader data (generated), never typed.
+const { READ_COUNT, AUDIO_COUNT } = faqTokenValues(readerLanguages);
 const TITLE = fitTitle("Global Bible Month: Father's Heart Bible in 80 Languages");
 const DESCRIPTION = fitDescription(
-	`Global Bible Month is November. Father's Heart Bible is in ${AVAILABLE} of ${TOTAL} languages now, free to read, and adds one a day to reach ${TOTAL} by December 1.`,
+	`Global Bible Month is November. Father's Heart Bible added 30 languages in November 2026 and is now free to read in ${READ_COUNT}.`,
 );
 const PUBLISHED = '2026-10-28';
+const MODIFIED = '2027-01-01';
 
 const fmt = (iso: string) =>
 	new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
@@ -29,12 +31,14 @@ const fmt = (iso: string) =>
 		timeZone: 'UTC',
 	});
 const ROWS = GLOBAL_BIBLE_MONTH;
-const liveCount = ROWS.filter((r) => r.status === 'readable').length;
+// The copy below says every one of these languages is open. Fail the build if the data ever disagrees.
+if (ROWS.some((r) => r.status !== 'readable' || !r.code))
+	throw new Error('global-bible-month: a language is not open to read, but the page says all are');
 
 const FAQS = [
 	{
 		q: 'How many languages is Father’s Heart Bible in?',
-		a: `Father’s Heart Bible is available now in ${AVAILABLE} of ${TOTAL} languages. In celebration of Global Bible Month we are publishing one language a day through November: ${REMAINING} more to complete all ${TOTAL} languages by December 1. The ${AVAILABLE} available now are free to read at fathersheartbible.com/read/ and on the Digital Bible Library.`,
+		a: `Father’s Heart Bible is available in ${READ_COUNT} languages. During Global Bible Month in November 2026 we completed all ${READ_COUNT}. Every one is free to read at fathersheartbible.com/read/.`,
 	},
 	{
 		q: 'What is Global Bible Month?',
@@ -42,15 +46,15 @@ const FAQS = [
 	},
 	{
 		q: 'How can I take part with Father’s Heart Bible?',
-		a: 'Read a little each day. Father’s Heart Bible is free to read online at fathersheartbible.com/read/, with no account and no app, and English has verse-by-verse audio. You can follow the 30-Day Bible Challenge in any Bible you like, and use ours beside it to hear our Father’s heart in the same chapters. Each day of November we also add one more language from the schedule on this page.',
+		a: `Read a little each day. Father’s Heart Bible is free to read online at fathersheartbible.com/read/ in ${READ_COUNT} languages, with no account and no app, and free to listen to in ${AUDIO_COUNT}. You can follow the 30-Day Bible Challenge in any Bible you like, and use ours beside it to hear our Father’s heart in the same chapters.`,
 	},
 	{
 		q: 'Which are the final 30 languages?',
-		a: 'One language a day, beginning with Hausa on November 1 and ending with Kurdish (Kurmanji) on November 30. The full list with dates is above. Each date marks the day a language joins Father’s Heart Bible on the Digital Bible Library and opens for reading; once it is open, its name becomes a link to its reading page. Hausa is open to read now.',
+		a: 'The final 30 languages were scheduled one a day in November 2026, beginning with Hausa and ending with Kurdish (Kurmanji). All 30 are open to read now. The full list is above.',
 	},
 	{
 		q: 'Where can I read Father’s Heart Bible today?',
-		a: 'At fathersheartbible.com/read/, free, in every language already open for reading. The Bible is also on the Digital Bible Library, which carries it to other Bible apps and platforms. Print editions are listed at fathersheartbible.com/bibles/fathers-heart-bible/.',
+		a: 'At fathersheartbible.com/read/, free, in every one of its languages. The Bible is also on the Digital Bible Library, which carries it to other Bible apps and platforms. Print editions are listed at fathersheartbible.com/bibles/fathers-heart-bible/.',
 	},
 ];
 
@@ -62,7 +66,7 @@ const webPageSchema = {
 	url: PAGE_URL,
 	inLanguage: 'en',
 	datePublished: PUBLISHED,
-	dateModified: PUBLISHED,
+	dateModified: MODIFIED,
 	isPartOf: {
 		'@type': 'WebSite',
 		name: "Father's Heart Bible™",
@@ -119,7 +123,7 @@ const LINK = 'color: var(--color-brand);';
 					<a href="/" class="hover:underline">Home</a><span class="px-1.5" aria-hidden="true">/</span>
 					<span style="color: var(--color-ink);">Global Bible Month</span>
 				</nav>
-				<p class="text-xs font-semibold uppercase tracking-widest mb-4" style="color: var(--color-brand); font-family: var(--font-sans);">November 2026 &middot; 80 languages by December 1</p>
+				<p class="text-xs font-semibold uppercase tracking-widest mb-4" style="color: var(--color-brand); font-family: var(--font-sans);">November 2026 &middot; {READ_COUNT} languages</p>
 				<h1 class="text-4xl md:text-5xl font-light leading-tight" style="font-family: var(--font-serif); color: var(--color-ink);">Global Bible Month: Father&rsquo;s Heart Bible in 80 Languages</h1>
 			</div>
 		</section>
@@ -139,10 +143,10 @@ const LINK = 'color: var(--color-brand);';
 					</div>
 					<div class="gbm-text">
 				<p class="text-lg leading-relaxed mb-5" style={P}>
-					<strong style="color: var(--color-ink);">Father&rsquo;s Heart Bible is available now in {AVAILABLE} of {TOTAL} languages, free to <a href="/read/" style={LINK} class="hover:underline">read online</a> and on the Digital Bible Library.</strong> In celebration of Global Bible Month, we are publishing one language a day through November: {REMAINING} more to complete all {TOTAL} languages by December 1, reaching the whole world.
+					<strong style="color: var(--color-ink);">Father&rsquo;s Heart Bible is available in {READ_COUNT} languages, free to <a href="/read/" style={LINK} class="hover:underline">read online</a> and on the Digital Bible Library.</strong> During Global Bible Month in November 2026, we completed all {READ_COUNT}.
 				</p>
 				<p class="text-lg leading-relaxed mb-5" style={P}>
-					Global Bible Month is November, a month of reading Scripture together, built around YouVersion&rsquo;s 30-Day Bible Challenge (see <a href="/youversion/" style={LINK} class="hover:underline">Father&rsquo;s Heart Bible on YouVersion</a>). You can join the challenge at <a href="https://globalbiblemonth.com" target="_blank" rel="noopener noreferrer" style={LINK} class="hover:underline">globalbiblemonth.com</a>. The {AVAILABLE} languages available now are at <a href="/read/" style={LINK} class="hover:underline">fathersheartbible.com/read</a>.
+					Global Bible Month is November, a month of reading Scripture together, built around YouVersion&rsquo;s 30-Day Bible Challenge (see <a href="/youversion/" style={LINK} class="hover:underline">Father&rsquo;s Heart Bible on YouVersion</a>). You can join the challenge at <a href="https://globalbiblemonth.com" target="_blank" rel="noopener noreferrer" style={LINK} class="hover:underline">globalbiblemonth.com</a>. All {READ_COUNT} languages are at <a href="/read/" style={LINK} class="hover:underline">fathersheartbible.com/read</a>.
 				</p>
 
 				<h2 id="milestone" class="text-2xl md:text-3xl font-light mt-12 mb-4 scroll-mt-28" style="font-family: var(--font-serif); color: var(--color-ink);">A historic milestone</h2>
@@ -158,27 +162,23 @@ const LINK = 'color: var(--color-brand);';
 
 				<h2 id="plan" class="text-2xl md:text-3xl font-light mt-12 mb-4 scroll-mt-28" style="font-family: var(--font-serif); color: var(--color-ink);">The final 30 languages, one each day of November</h2>
 				<p class="text-lg leading-relaxed mb-5" style={P}>
-					Our Father speaks every language. Each day of the month we add one more. {liveCount === 0 ? 'Each date marks the day a language joins the Digital Bible Library and opens for reading.' : `Hausa is open to read now; each date marks the day a language joins Father’s Heart Bible on the Digital Bible Library and opens for reading.`} A language becomes a link to its reading page once it is open.
+					Our Father speaks every language. These are the final 30, in the order they were scheduled through November 2026. All 30 are open now: choose a name to start reading.
 				</p>
 				<ol class="list-none m-0 p-0 divide-y" style="border-top: 1px solid var(--color-hairline); border-bottom: 1px solid var(--color-hairline);">
 					{ROWS.map((r) => (
 						<li class="flex items-baseline justify-between gap-4 py-3 text-lg" style="border-color: var(--color-hairline); font-family: var(--font-sans);">
 							<span style="color: var(--color-muted); min-width: 9.5rem;">{fmt(r.date)}</span>
 							<span class="flex-1 min-w-0 [overflow-wrap:anywhere]" style="color: var(--color-ink);">
-								{r.status === 'readable' && r.code ? (
-									<a href={readLangHref(r.code)} style={LINK} class="font-semibold hover:underline">{r.name}</a>
-								) : (
-									r.name
-								)}
+								<a href={readLangHref(r.code!)} style={LINK} class="font-semibold hover:underline">{r.name}</a>
 							</span>
-							<span class="text-sm" style="color: var(--color-muted);">{r.status === 'readable' ? 'Open to read' : 'Scheduled'}</span>
+							<span class="text-sm" style="color: var(--color-muted);">Open to read</span>
 						</li>
 					))}
 				</ol>
 
 				<h2 id="read-today" class="text-2xl md:text-3xl font-light mt-12 mb-4 scroll-mt-28" style="font-family: var(--font-serif); color: var(--color-ink);">Read Father&rsquo;s Heart Bible today</h2>
 				<p class="text-lg leading-relaxed mb-4" style={P}>
-					You do not have to wait for a date. The whole Bible is open at <a href="/read/" style={LINK} class="hover:underline">fathersheartbible.com/read</a>, free, with no account and no app, and English has verse-by-verse audio. If you are following the 30-Day Bible Challenge in another Bible, keep it, and open ours beside it. Read the same chapter and ask one question: what is this showing me about my Father? The editions in print are on the <a href="/bibles/fathers-heart-bible/" style={LINK} class="hover:underline">Father&rsquo;s Heart Bible edition page</a>.
+					The whole Bible is open at <a href="/read/" style={LINK} class="hover:underline">fathersheartbible.com/read</a>, free, with no account and no app, in {READ_COUNT} languages, with free audio in {AUDIO_COUNT}. If you are following the 30-Day Bible Challenge in another Bible, keep it, and open ours beside it. Read the same chapter and ask one question: what is this showing me about my Father? The editions in print are on the <a href="/bibles/fathers-heart-bible/" style={LINK} class="hover:underline">Father&rsquo;s Heart Bible edition page</a>.
 				</p>
 
 				<h2 id="faq" class="text-2xl md:text-3xl font-light mt-12 mb-6 scroll-mt-28" style="font-family: var(--font-serif); color: var(--color-ink);">Frequently asked questions</h2>

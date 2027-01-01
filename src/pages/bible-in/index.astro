@@ -7,7 +7,9 @@ import YouVersionBanner from '../../components/YouVersionBanner.astro';
 // and adding a row to src/data/nations.ts. Read-first per the architecture
 // rules in memory/project_fhb_country_pages.md.
 import { NATIONS } from '../../data/nations';
+import readerLanguages from '../../data/reader-languages.json';
 import Layout from '../../layouts/Layout.astro';
+import { faqTokenValues } from '../../lib/faq-tokens.mjs';
 import { fitDescription, fitTitle } from '../../lib/seoFit';
 
 const PAGE_URL = 'https://fathersheartbible.com/bible-in/';
@@ -59,14 +61,15 @@ const breadcrumbSchema = {
 	],
 };
 // Hub FAQ — visible AND FAQPage schema (AEO). Answers target real global-Bible queries.
+const { READ_COUNT, AUDIO_COUNT } = faqTokenValues(readerLanguages);
 const FAQS = [
 	{
 		q: 'What is the most translated book in the world?',
-		a: 'The Bible — by far. The full Bible has been translated into more than 700 languages, and at least some Scripture exists in over 3,600 languages, reaching the majority of people on earth. Read it free in English with audio at <a href="https://fathersheartbible.com/read/" style="color: var(--color-brand);" class="hover:underline">fathersheartbible.com/read</a>.',
+		a: 'The Bible — by far. The full Bible has been translated into more than 800 languages, and at least some Scripture exists in over 3,600 languages, reaching the majority of people on earth. Read it free in English with audio at <a href="https://fathersheartbible.com/read/" style="color: var(--color-brand);" class="hover:underline">fathersheartbible.com/read</a>.',
 	},
 	{
 		q: "How many people still don't have the Bible in their own language?",
-		a: `Hundreds of millions. While 795 languages have a complete Bible, more than 1,800 languages have only the New Testament, and over 1,000 languages still have no Scripture at all — together spoken by well over a billion people. Father's Heart Bible™ is free to read online, in 80 languages.`,
+		a: `More than 1.5 billion people still do not have the complete Bible in the language they know best, according to Wycliffe Bible Translators. More than 800 languages now have a complete Bible. Father's Heart Bible™ is free to read online, in ${READ_COUNT} languages.`,
 	},
 	{
 		q: 'Can I read the Bible free online in my country?',
@@ -74,11 +77,11 @@ const FAQS = [
 	},
 	{
 		q: 'Which countries restrict the Bible?',
-		a: 'A number of nations control or restrict the printing, sale, or distribution of the Bible — among them China, Iran, and other states with tight religious controls — though outright possession is rarely illegal. Even where access is hard, reading free online is often still possible. See each country page above for its specific situation.',
+		a: 'A number of nations control or restrict the printing, sale, or distribution of the Bible — among them North Korea, China, Iran, and other states with tight religious controls — though in most countries owning one is not a crime. Even where access is hard, reading free online is often still possible. See each country page above for its specific situation.',
 	},
 	{
 		q: "Which languages can I read Father's Heart Bible in?",
-		a: `English and many more, each complete — all 66 books, free — from Spanish, Hindi, and Chinese to Arabic, Swahili, and Telugu, 80 languages in all. English has verse-by-verse audio. <a href="https://fathersheartbible.com/read/" style="color: var(--color-brand);" class="hover:underline">Start reading in any of them</a>, or see each country page above for the languages spoken there.`,
+		a: `English and many more, each complete — all 66 books, free — from Spanish, Hindi, and Chinese to Arabic, Swahili, and Telugu, ${READ_COUNT} languages in all. ${AUDIO_COUNT} of them, English included, have free audio. <a href="https://fathersheartbible.com/read/" style="color: var(--color-brand);" class="hover:underline">Start reading in any of them</a>, or see each country page above for the languages spoken there.`,
 	},
 ];
 const faqSchema = {

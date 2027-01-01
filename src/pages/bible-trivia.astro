@@ -30,6 +30,7 @@ const DESCRIPTION = fitDescription(
 	'Bible trivia questions with answers counted from the locked text of Father’s Heart Bible: books, chapters, verses, who speaks, how our Father is named. Free CSV.',
 );
 const PUBLISHED = '2026-11-13';
+const MODIFIED = '2027-01-01';
 const toRead = (u: string) => u.replace('https://fathersheartbible.com', '');
 const CITE = `Spirit Media Publishing. “Bible trivia questions and answers, counted from Father’s Heart Bible.” Father’s Heart Bible™, edition ${data.edition}. ${PAGE_URL} (data: ${CSV_URL}), accessed ${PUBLISHED}.`;
 
@@ -41,7 +42,7 @@ const jsonLd = [
 		description: `${items.length} trivia questions whose answers are counts from the locked English text of Father’s Heart Bible (edition ${data.edition}), each with the data field it was read from and a reader link.`,
 		url: PAGE_URL,
 		datePublished: PUBLISHED,
-		dateModified: PUBLISHED,
+		dateModified: MODIFIED,
 		version: data.edition,
 		inLanguage: 'en',
 		isAccessibleForFree: true,

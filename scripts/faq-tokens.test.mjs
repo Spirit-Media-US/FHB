@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { faqTokenValues, fillFaqTokens } from '../src/lib/faq-tokens.mjs';
+import { faqTokenValues, fillAudioTokens, fillFaqTokens } from '../src/lib/faq-tokens.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const rlFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/reader-languages.json'), 'utf8'));
@@ -21,7 +21,9 @@ const editions = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) 
 test('tokens fill from the generated data', () => {
 	const v = faqTokenValues(rl);
 	assert.equal(v.READ_COUNT, String(rl.languages.length));
-	assert.equal(v.AUDIO_COUNT, String(rl.audioLanguages.length));
+	// lang-audio.json lists the other languages only; English narration is complete, so it is added.
+	assert.ok(!rl.audioLanguages.includes('en'), 'English is now in the list: do not count it twice');
+	assert.equal(v.AUDIO_COUNT, String(rl.audioLanguages.length + 1));
 	assert.equal(fillFaqTokens('{{READ_COUNT}} read, {{AUDIO_COUNT}} listen', v), `${v.READ_COUNT} read, ${v.AUDIO_COUNT} listen`);
 });
 
@@ -56,4 +58,27 @@ test('no edition FAQ types a language count or the Telugu-only audio claim', () 
 		}
 	}
 	assert.equal(tokens, 12, 'expected AUDIO_COUNT in the 12 audience-edition FAQs');
+});
+
+test('audio language names come from the live data and fail closed', () => {
+	assert.equal(fillAudioTokens('in {{AUDIO:en,bn}}', rl), 'in English and Bengali');
+	assert.equal(fillAudioTokens('{{AUDIO:en,zh-hans=Mandarin,yue}}', rl), 'English, Mandarin and Cantonese');
+	assert.equal(fillAudioTokens('{{AUDIO_COUNT}}', rl), faqTokenValues(rl).AUDIO_COUNT);
+	const silent = rl.languages.find((l) => l.code !== 'en' && !rl.audioLanguages.includes(l.code));
+	assert.ok(silent, 'every language is narrated: this failure case needs another example');
+	assert.throws(() => fillAudioTokens(`{{AUDIO:en,${silent.code}}}`, rl), /no complete audio/);
+	assert.throws(() => fillAudioTokens('{{AUDIO:en,nope}}', rl), /no complete audio/);
+});
+
+test('every audio token on a country page names narrated languages, and none is credited to English only', () => {
+	const pages = path.join(ROOT, 'src/pages/bible-in');
+	let tokens = 0;
+	for (const f of fs.readdirSync(pages).filter((n) => n.endsWith('.astro'))) {
+		const src = fs.readFileSync(path.join(pages, f), 'utf8');
+		for (const m of src.matchAll(/\{\{AUDIO:[^}]*\}\}/g)) {
+			fillAudioTokens(m[0], rl, f);
+			tokens++;
+		}
+	}
+	assert.ok(tokens > 40, `only ${tokens} audio tokens found`);
 });
