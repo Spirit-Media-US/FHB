@@ -151,7 +151,7 @@ export const editionOfferFor = (v: EditionVariant, url: string) => ({
 		url: 'https://fathersheartbible.com/',
 	},
 	// One OfferShippingDetails per live country, from src/data/ship-countries.json (unit 2js).
-	// US today: free, 2–3 + 5–7 business days = /print's "7–10 days" promise (PM ruling 2026-10-27).
+	// The FAQ answers' delivery days come from src/lib/delivery-days.ts.
 	shippingDetails: shippingDetailsFor({ slug: v.sku, listUsd: v.price }),
 });
 /** The page's own Book node is the binding its ISBN names (hardback for every edition today). */

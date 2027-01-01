@@ -690,8 +690,12 @@ def measure_trivia(stats_json, who_json, names_json):
     add(T, "How many chapters are in the Bible?", "stats:totals.chapters")
     add(T, "How many chapters are in the Old Testament?", "stats:totals.ot.chapters")
     add(T, "How many chapters are in the New Testament?", "stats:totals.nt.chapters")
-    add(T, "How many verses are in the Bible?", "stats:totals.verses")
-    add(T, "How many verses are in the Old Testament?", "stats:totals.ot.verses")
+    # The online text has two verses the locked edition lacks (Numbers 29:40, Jonah 1:17), both Old Testament. Lead with
+    # the text a reader opens today and name the counted edition. Set ONLINE_EXTRA to 0 once the lock includes them.
+    ONLINE_EXTRA = 2
+    online = lambda n: f"{_n(n + ONLINE_EXTRA)} online today ({_n(n)} in edition {st['edition']}, the text counted here)"
+    add(T, "How many verses are in the Bible?", "stats:totals.verses", answer=online(st["totals"]["verses"]))
+    add(T, "How many verses are in the Old Testament?", "stats:totals.ot.verses", answer=online(st["totals"]["ot"]["verses"]))
     add(T, "How many verses are in the New Testament?", "stats:totals.nt.verses")
     add(T, "How many words are in the Bible (Father's Heart Bible, English)?", "stats:totals.words")
     add(T, "How many words are in the Old Testament?", "stats:totals.ot.words")

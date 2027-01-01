@@ -13,6 +13,7 @@ import readerLanguages from '../data/reader-languages.json';
 // Colors: screen palette, same as VoiceChips and /read. Trademark form: "Divine Voice™ Color".
 import whoSpeaks from '../data/who-speaks.json';
 import Layout from '../layouts/Layout.astro';
+import { dvcText } from '../lib/dvc-words.mjs';
 import type { EditionBookInput } from '../lib/edition-book';
 import { shipsCountText } from '../lib/orderStrings';
 import { fitDescription, fitTitle } from '../lib/seoFit';
@@ -190,7 +191,7 @@ const FATHER = '#2563eb',
 					{FAQS.map((f) => (
 						<div>
 							<dt class="text-xl font-medium mb-2" style={H2}>{f.q}</dt>
-							<dd class="text-lg leading-relaxed" style={P}>{f.a}</dd>
+							<dd class="text-lg leading-relaxed" style={P} set:html={dvcText(f.a)}></dd>
 						</div>
 					))}
 				</dl>

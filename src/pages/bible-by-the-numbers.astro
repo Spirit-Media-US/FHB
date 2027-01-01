@@ -6,6 +6,7 @@
 // recount and to the locked whole-canon figure. Only the one short verse quoted below is Scripture text, and it is read
 // from the locked tree. Every link into the text goes to our /read.
 import data from '../data/bible-by-the-numbers.json';
+import online from '../data/online-text.json';
 import Layout from '../layouts/Layout.astro';
 import { fitDescription, fitTitle } from '../lib/seoFit';
 
@@ -16,11 +17,18 @@ const T = data.totals;
 const X = data.extremes;
 const N = (n: number) => n.toLocaleString('en-US');
 const slug = (b: string) => b.toLowerCase().replace(/\s+/g, '-');
+// The online text has two verses the counted edition does not (src/data/online-text.json). Once the counted text
+// includes them, empty that list: the build stops here until the two agree.
+const ONLINE_ONLY: string[] = online.not_in_counted_edition;
+const ONLINE_VERSES = online.verses;
+if (ONLINE_VERSES !== T.verses + ONLINE_ONLY.length)
+	throw new Error('bible-by-the-numbers: online-text.json does not match the counted edition');
 const TITLE = fitTitle('The Bible by the Numbers: Chapters, Verses and Words');
 const DESCRIPTION = fitDescription(
-	`The Bible has ${N(T.chapters)} chapters, ${N(T.verses)} verses and ${N(T.words)} words in Father’s Heart Bible. Longest and shortest chapter, verse and book. Free CSV.`,
+	`The Bible has ${N(T.chapters)} chapters and ${N(online.verses)} verses in Father’s Heart Bible; edition ${data.edition} has ${N(T.words)} words. Longest and shortest chapter, verse and book. Free CSV.`,
 );
 const PUBLISHED = '2026-11-01';
+const MODIFIED = '2027-01-01';
 const ref = (r: any) => `${r.book} ${r.chapter}${r.verse ? ':' + r.verse : ''}`;
 const url = (r: any) => `/read/${slug(r.book)}/${r.chapter}/`;
 const chapLong = X.chapter_by_words.longest[0];
@@ -43,8 +51,11 @@ const fearOut = fear.excluded_statements.map((e: any) => ref(e)).join(', ');
 const oneChapter: any[] = X.book_by_chapters.shortest;
 const skippedN = data.skipped_numbers.reduce((a: number, s: any) => a + s.numbers.length, 0);
 const TRADITIONAL = 31102;
-const gap = TRADITIONAL - T.verses;
-const unlocated = gap - skippedN;
+const gap = TRADITIONAL - ONLINE_VERSES;
+// 3 John has 15 numbered verses here and 14 in the usual count: that one extra is the whole difference.
+const extraN = skippedN - gap;
+if (extraN !== 1 || data.chapters.find((c: any) => c.book === '3 John')?.verses !== 15)
+	throw new Error('bible-by-the-numbers: the verse arithmetic in the copy no longer holds');
 const CITE = `Spirit Media Publishing. “The Bible by the Numbers: chapters, verses and words in Father’s Heart Bible, counted.” Father’s Heart Bible™, edition ${data.edition}. ${PAGE_URL} (data: ${CSV_BOOK_URL}), accessed ${PUBLISHED}.`;
 
 const FAQS = [
@@ -54,7 +65,7 @@ const FAQS = [
 	},
 	{
 		q: 'How many verses are in the Bible?',
-		a: `${N(T.verses)} verses in Father’s Heart Bible, edition ${data.edition}: ${N(T.ot.verses)} in the Old Testament and ${N(T.nt.verses)} in the New Testament. The figure usually cited is ${N(TRADITIONAL)}; this edition has ${gap} fewer, and the section below shows where its verse numbering skips.`,
+		a: `${N(ONLINE_VERSES)} verses in Father’s Heart Bible as you read it online today: ${N(T.ot.verses + ONLINE_ONLY.length)} in the Old Testament and ${N(T.nt.verses)} in the New Testament. Edition ${data.edition}, the text counted in the tables on this page, has ${N(T.verses)}, because it does not include ${ONLINE_ONLY.join(' and ')}. The figure usually cited is ${N(TRADITIONAL)}; the section below shows where the difference falls.`,
 	},
 	{
 		q: 'How many words are in the Bible?',
@@ -109,7 +120,7 @@ const jsonLd = [
 		description: `Chapter, verse and word counts for all 66 books and ${N(T.chapters)} chapters of the locked English text of Father’s Heart Bible (edition ${data.edition}): ${N(T.verses)} verses and ${N(T.words)} words in total.`,
 		url: PAGE_URL,
 		datePublished: PUBLISHED,
-		dateModified: PUBLISHED,
+		dateModified: MODIFIED,
 		version: data.edition,
 		inLanguage: 'en',
 		isAccessibleForFree: true,
@@ -188,7 +199,7 @@ const LINK = 'color: var(--color-brand);';
 		<section class="px-6 py-10 lg:px-8 lg:py-14" style="background-color: var(--color-surface);">
 			<div class="mx-auto max-w-3xl">
 				<p class="text-lg leading-relaxed mb-5" style={P}>
-					<strong style="color: var(--color-ink);">The Bible has {N(T.chapters)} chapters, {N(T.verses)} verses and {N(T.words)} words</strong> in 66 books, counted from the locked English text of Father&rsquo;s Heart Bible&trade; (edition {data.edition}). The longest chapter is <a href={url(chapLong)} style={LINK} class="hover:underline">{ref(chapLong)}</a> ({N(chapLong.words)} words), the shortest is <a href={url(chapShort)} style={LINK} class="hover:underline">{ref(chapShort)}</a> ({chapShort.words} words) and the longest book is <a href={`/read/${slug(bookLong.book)}/`} style={LINK} class="hover:underline">{bookLong.book}</a>.
+					<strong style="color: var(--color-ink);">The Bible has {N(T.chapters)} chapters and {N(ONLINE_VERSES)} verses</strong> in 66 books, in Father&rsquo;s Heart Bible&trade; as you read it online today. The tables below count the locked English text of edition {data.edition}: {N(T.verses)} verses and {N(T.words)} words. It does not include {ONLINE_ONLY.join(' and ')}, which are in the online text. The longest chapter is <a href={url(chapLong)} style={LINK} class="hover:underline">{ref(chapLong)}</a> ({N(chapLong.words)} words), the shortest is <a href={url(chapShort)} style={LINK} class="hover:underline">{ref(chapShort)}</a> ({chapShort.words} words) and the longest book is <a href={`/read/${slug(bookLong.book)}/`} style={LINK} class="hover:underline">{bookLong.book}</a>.
 				</p>
 				<p class="text-lg leading-relaxed mb-5" style={P}>
 					Below: every question answered, all 66 books, two <a href="/data/bible-by-the-numbers-by-book.csv" style={LINK} class="hover:underline" download>free CSVs</a>, and how we counted. For a book-by-book guide see <a href="/books-of-the-bible/" style={LINK} class="hover:underline">the books of the Bible</a>; for who speaks, <a href="/who-speaks-in-scripture/" style={LINK} class="hover:underline">who speaks in Scripture</a>; for how our Father is named, <a href="/names-of-god-the-father/" style={LINK} class="hover:underline">the names of God the Father counted</a>. To read it all in a year, see the <a href="/read-the-bible-in-a-year/" style={LINK} class="hover:underline">365-day plan balanced by words</a>. For quiz-style questions answered from these counts, see <a href="/bible-trivia/" style={LINK} class="hover:underline">Bible trivia questions and answers</a>.
@@ -219,9 +230,9 @@ const LINK = 'color: var(--color-brand);';
 					{verseShortTies.map((v: any, i: number) => (<Fragment>{i ? ', ' : ' '}<a href={url(v)} style={LINK} class="hover:underline">{ref(v)}</a></Fragment>))}.
 				</p>
 
-				<h2 id="verse-count" class="text-2xl md:text-3xl font-light mt-12 mb-4 scroll-mt-28" style={H2}>Why {N(T.verses)} verses and not {N(TRADITIONAL)}</h2>
+				<h2 id="verse-count" class="text-2xl md:text-3xl font-light mt-12 mb-4 scroll-mt-28" style={H2}>Why {N(ONLINE_VERSES)} verses and not {N(TRADITIONAL)}</h2>
 				<p class="text-lg leading-relaxed mb-4" style={P}>
-					This edition has {N(T.verses)} verses. The figure usually cited is {N(TRADITIONAL)}, which is {gap} more; we did not count that figure, we only compare to it. What the locked text itself shows is that its verse numbering skips {skippedN} numbers, in {data.skipped_numbers.length} chapters of Matthew, Mark, Luke, John, Acts and Romans. Those {skippedN} account for {skippedN} of the {gap}; this data does not show where the other {unlocated === 1 ? 'one' : unlocated} falls, so we do not assign it.
+					The online text has {N(ONLINE_VERSES)} verses. The figure usually cited is {N(TRADITIONAL)}, which is {gap} more; we did not count that figure, we only compare to it. Our verse numbering skips {skippedN} numbers, in {data.skipped_numbers.length} chapters of Matthew, Mark, Luke, John, Acts and Romans. In the other direction, 3 John has 15 numbered verses here and 14 in the usual count. {skippedN} fewer and {extraN} more is the difference of {gap}. Edition {data.edition} has {N(T.verses)} verses, two fewer again, because it does not include {ONLINE_ONLY.join(' and ')}.
 				</p>
 				<p class="text-base leading-relaxed mb-5" style={P}>
 					The skipped numbers, each linking to its chapter:

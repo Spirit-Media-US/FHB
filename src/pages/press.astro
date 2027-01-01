@@ -3,12 +3,13 @@
 // NO new claims: every "at a glance" line is copied from live FHB copy (source page named per line in
 // aeo-state/fhb-press-page-2nk-20261110.json) or computed at build time from the same data as
 // /translation-progress/ (counts) and /the-fathers-heart-bible/ (audience-edition total).
-// Verse totals are deliberately omitted: live pages disagree (31,087 vs 31,085). Contact route =
+// Verse totals are deliberately omitted: the online text has 31,087 and the 2026.6 printed text 31,085. Contact route =
 // the one /partners/ and /overview/ already publish. Images = existing R2 covers (FATHER · SON · SPIRIT).
 import MailtoLink from '../components/MailtoLink.astro';
 import Section from '../components/Section.astro';
 import { AUDIENCE_EDITION_TOTAL, BOOK_ID } from '../data/receive';
 import Layout from '../layouts/Layout.astro';
+import { dvcText } from '../lib/dvc-words.mjs';
 import { FHB_ORG_CORE, FHB_ORG_ID } from '../lib/fhb-org';
 import { fitDescription, fitTitle } from '../lib/seoFit';
 import { counts } from '../lib/translation-progress';
@@ -135,7 +136,7 @@ const box = 'background: var(--color-surface-lowest, #f5f0e8); border-radius: 8p
             <h2 class="text-xl font-bold mb-3" style={H}>At a glance</h2>
             <dl class="space-y-3 leading-relaxed">
               {facts.map(([k, v]) => (
-                <div><dt class="font-bold" style="color: var(--color-ink);">{k}</dt><dd>{v}</dd></div>
+                <div><dt class="font-bold" style="color: var(--color-ink);">{k}</dt><dd set:html={dvcText(v)}></dd></div>
               ))}
             </dl>
             <p class="leading-relaxed mt-3">Read the whole text free at <a href="/read/" style={LINK} class="hover:underline">fathersheartbible.com/read/</a>. How it was made and what we confess: <a href="/overview/" style={LINK} class="hover:underline">overview</a> and <a href="/the-fathers-heart-bible/" style={LINK} class="hover:underline">about the translation</a>. Editions and formats: <a href="/print/" style={LINK} class="hover:underline">print</a>. Citation and quotation terms: <a href="/copyright/" style={LINK} class="hover:underline">Copyright &amp; Permissions</a>.</p>
@@ -144,9 +145,9 @@ const box = 'background: var(--color-surface-lowest, #f5f0e8); border-radius: 8p
           <div>
             <h2 class="text-xl font-bold mb-3" style={H}>Boilerplate to copy</h2>
             <p class="font-bold mb-2" style="color: var(--color-ink);">Short ({words(BOILER_50)} words)</p>
-            <p class="leading-relaxed p-4 mb-5" style={box}>{BOILER_50}</p>
+            <p class="leading-relaxed p-4 mb-5" style={box} set:html={dvcText(BOILER_50)}></p>
             <p class="font-bold mb-2" style="color: var(--color-ink);">Standard ({words(BOILER_100)} words)</p>
-            <p class="leading-relaxed p-4" style={box}>{BOILER_100}</p>
+            <p class="leading-relaxed p-4" style={box} set:html={dvcText(BOILER_100)}></p>
           </div>
 
           <div>

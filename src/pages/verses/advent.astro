@@ -4,6 +4,15 @@
 // Verses are VERBATIM from src/content/bible (generated from the locked canon, not typed).
 import VerseCollection from '../../components/VerseCollection.astro';
 
+// The next Advent, worked out at build so the date never goes stale: fourth Sunday before 25 December.
+const today = new Date();
+const ADVENT_YEAR =
+	today.getUTCFullYear() + (today.getUTCMonth() === 11 && today.getUTCDate() > 24 ? 1 : 0);
+const christmasWeekday = new Date(Date.UTC(ADVENT_YEAR, 11, 25)).getUTCDay() || 7;
+const ADVENT_DAY = new Date(
+	Date.UTC(ADVENT_YEAR, 11, 25 - christmasWeekday - 21),
+).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
 const themes = [
 	{
 		id: 'light-in-the-darkness',
@@ -141,9 +150,8 @@ const faqs = [
 			'Churches commonly read Isaiah 9, Isaiah 11, Isaiah 40, Micah 5, Luke 1–2, Matthew 1 and John 1, with Romans 13 and Matthew 24 on the waiting theme. Each has verses on this page, word for word in Father’s Heart Bible™.',
 	},
 	{
-		question: 'When does Advent 2026 start?',
-		answer:
-			'Advent begins on Sunday, 29 November 2026, the fourth Sunday before Christmas, and runs through Christmas Eve.',
+		question: `When does Advent ${ADVENT_YEAR} start?`,
+		answer: `Advent begins on the fourth Sunday before Christmas and runs through Christmas Eve. In ${ADVENT_YEAR} it begins on Sunday, ${ADVENT_DAY}.`,
 	},
 	{
 		question: 'What does Immanuel mean?',
@@ -167,7 +175,7 @@ const faqs = [
 	heroBase="https://cdn.sanity.io/images/rusi1hyi/production/60c23b6e3673d0eaa80c7c7883e4670368ee8f32-6016x4016.jpg"
 	heroAlt="An open Bible with morning light across its pages"
 	published="2026-10-28"
-	directAnswerHtml={`<strong style="color: var(--color-ink);">Advent Scripture is the set of promises and arrivals that lead to Christmas: Isaiah 9, Isaiah 11, Isaiah 40, Micah 5, Luke 1&ndash;2, Matthew 1 and John 1.</strong> Advent 2026 begins on Sunday, 29 November. In Father&rsquo;s Heart Bible&trade; these readings carry a detail other translations soften: Immanuel means &ldquo;our Father with us&rdquo; (Matthew 1:23), and the child of Isaiah 9:6 is named &ldquo;Everlasting Father.&rdquo; Below are the verses in four movements (light in the dark, the promise, prepare the way, he came), each linked into the chapter so you can <a href="https://fathersheartbible.com/read/isaiah/9/" style="color: var(--color-brand);" class="hover:underline">read Isaiah 9 free</a> and hear it.`}
+	directAnswerHtml={`<strong style="color: var(--color-ink);">Advent Scripture is the set of promises and arrivals that lead to Christmas: Isaiah 9, Isaiah 11, Isaiah 40, Micah 5, Luke 1&ndash;2, Matthew 1 and John 1.</strong> Advent ${ADVENT_YEAR} begins on Sunday, ${ADVENT_DAY}. In Father&rsquo;s Heart Bible&trade; these readings carry a detail other translations soften: Immanuel means &ldquo;our Father with us&rdquo; (Matthew 1:23), and the child of Isaiah 9:6 is named &ldquo;Everlasting Father.&rdquo; Below are the verses in four movements (light in the dark, the promise, prepare the way, he came), each linked into the chapter so you can <a href="https://fathersheartbible.com/read/isaiah/9/" style="color: var(--color-brand);" class="hover:underline">read Isaiah 9 free</a> and hear it.`}
 	keyTakeaway="Advent is the season of our Father coming near: promised through the prophets, born in Bethlehem, and still expected."
 	themes={themes}
 	featured={{ book: 'Isaiah', slug: 'isaiah', chapter: 9, verseLimit: 5, heading: 'The great light: Isaiah 9:1–5', intro: 'Isaiah 9 is the reading most often heard in Advent and at Christmas. Read or hear the first five verses below, then continue into the whole chapter.' }}

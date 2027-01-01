@@ -13,6 +13,7 @@ import ShareBar from '../../../components/ShareBar.astro';
 import YouVersionBanner from '../../../components/YouVersionBanner.astro';
 import Layout from '../../../layouts/Layout.astro';
 import { canonHref } from '../../../lib/canon-href';
+import { dvcWords } from '../../../lib/dvc-words.mjs';
 import { previewClient, urlFor } from '../../../lib/sanity';
 import { destHtml, newTabHtml, sisterHost } from '../../../lib/xsite';
 
@@ -179,7 +180,9 @@ function renderPortableText(blocks: any[]): string {
 			.join('');
 		// Highlightable prose gets per-sentence spans (with sN ids) so the audio
 		// player can light up the sentence being read; everything else renders flat.
-		const inner = isHighlightBlock(block) ? sentenceSpans(children, linkByKey) : textContent;
+		const inner = dvcWords(
+			isHighlightBlock(block) ? sentenceSpans(children, linkByKey) : textContent,
+		);
 		const listItem = block.listItem;
 		if (listItem === 'bullet' || listItem === 'number') {
 			if (listType && listType !== listItem) closeList();

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { measureFacts } from './llms-facts.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -110,4 +111,12 @@ test('books-of-the-bible carries the pointer; the llms generator lists the page 
 	assert.match(g, /'bible-by-the-numbers'/);
 	assert.match(g, /bible-by-the-numbers-by-book\.csv/);
 	assert.match(g, /bible-by-the-numbers-by-chapter\.csv/);
+});
+
+test('online verse total in the copy = the community text: the two added verses are there and nothing else differs', (t) => {
+	const dir = '/srv/sites/community/src/content/bible';
+	if (!fs.existsSync(dir)) return t.skip('community text not on this machine');
+	const online = JSON.parse(read('src/data/online-text.json'));
+	assert.equal(measureFacts(root, { online: 1 }).verses, online.verses);
+	assert.equal(online.verses, data.totals.verses + online.not_in_counted_edition.length);
 });

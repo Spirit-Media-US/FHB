@@ -8,6 +8,7 @@ import readerLanguages from '../../data/reader-languages.json';
 // search, /bibles/<slug>-bible/ the purchase search, /print/ is the order catalog; this hub is the
 // directory between them and links to all three.
 import Layout from '../../layouts/Layout.astro';
+import { dvcWords } from '../../lib/dvc-words.mjs';
 import { type EditionBookInput, editionListBook } from '../../lib/edition-book';
 import { shipsCountText } from '../../lib/orderStrings';
 import { fitDescription, fitTitle } from '../../lib/seoFit';
@@ -189,7 +190,7 @@ const linkStyle = 'color: var(--color-brand); font-family: var(--font-sans);';
 					<li><strong style="color: var(--color-ink);">Daily reading:</strong> start free. <a href="/read/" style={linkStyle} class="hover:underline">Read online</a>, follow the <a href="/read-the-bible-in-a-year/" style={linkStyle} class="hover:underline">365-day plan</a> and listen to the audio.</li>
 				</ul>
 				<p class="mt-5 text-lg leading-relaxed" style="font-family: var(--font-sans); color: var(--color-ink);">
-					In Divine Voice&trade; Color, the words spoken by our Father show in blue, the words of the Son in red, and the words of the Spirit in purple.
+					In Divine Voice&trade; Color, the words spoken by our Father show in <strong style="color:#2563eb">blue</strong>, the words of the Son in <strong style="color:#c8102e">red</strong>, and the words of the Spirit in <strong style="color:#6a3fa0">purple</strong>.
 				</p>
 				<p class="mt-4 text-lg leading-relaxed" style="font-family: var(--font-sans); color: var(--color-muted);">
 					Where other Bibles use &ldquo;God&rdquo; to say what He is, the Father&rsquo;s Heart Bible&trade; uses &ldquo;our Father&rdquo; to show who He has been all along. It is available in {englishEditions} editions and {readCount} languages, in print with delivery to {shipCount} countries, and as an audio Bible in {audioCount} languages. Read or listen free at <a href="/read/" style={linkStyle} class="hover:underline">fathersheartbible.com/read</a>.
@@ -251,7 +252,7 @@ const linkStyle = 'color: var(--color-brand); font-family: var(--font-sans);';
 					{FAQS.map((f) => (
 						<div>
 							<dt class="text-lg font-medium leading-snug" style="font-family: var(--font-serif); color: var(--color-ink);">{f.q}</dt>
-							<dd class="mt-2 text-base lg:text-lg leading-relaxed" style="font-family: var(--font-sans); color: var(--color-muted);" set:html={f.a}></dd>
+							<dd class="mt-2 text-base lg:text-lg leading-relaxed" style="font-family: var(--font-sans); color: var(--color-muted);" set:html={dvcWords(f.a)}></dd>
 						</div>
 					))}
 				</dl>

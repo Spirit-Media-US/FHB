@@ -34,7 +34,11 @@
 // /srv/sites/community/src/content/bible-mr.
 import AuthorBio from '../components/AuthorBio.astro';
 import ReviewLink from '../components/ReviewLink.astro';
+import readerLanguages from '../data/reader-languages.json';
 import Layout from '../layouts/Layout.astro';
+import { faqTokenValues } from '../lib/faq-tokens.mjs';
+
+const { AUDIO_COUNT } = faqTokenValues(readerLanguages);
 
 const PAGE_URL = 'https://fathersheartbible.com/marathi-bible/'; // trailing slash = the canonical form Layout.astro emits
 const TITLE = "Marathi Bible Reading: Read Father's Heart Bible Free";
@@ -144,8 +148,7 @@ const FAQS = [
 	},
 	{
 		question: 'Does the Marathi Bible have audio?',
-		answer:
-			"Yes. The complete Marathi text is free to read, and Marathi audio narration is available for the whole Bible. Open any chapter at fathersheartbible.com/read/mr/ and press Listen to hear it read aloud. Narration is also available on the English edition of Father's Heart Bible™.",
+		answer: `Yes. The complete Marathi text is free to read, and Marathi audio narration is available for the whole Bible. Open any chapter at fathersheartbible.com/read/mr/ and press Listen to hear it read aloud. Marathi is one of ${AUDIO_COUNT} languages, English included, with free audio in Father's Heart Bible™.`,
 	},
 	{
 		question: 'Is the whole Bible available in Marathi, or only part of it?',

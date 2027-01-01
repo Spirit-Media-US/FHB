@@ -33,6 +33,9 @@ import {
 import { reachPhrase } from '../data/language-speakers';
 import readerLanguages from '../data/reader-languages.json';
 import Layout from '../layouts/Layout.astro';
+import { usDeliveryDays } from '../lib/delivery-days';
+import { dvcText } from '../lib/dvc-words.mjs';
+import { faqTokenValues } from '../lib/faq-tokens.mjs';
 import { FHB_ORG_ID, withBrandVariants } from '../lib/fhb-org';
 import { merchantReturnPolicy } from '../lib/merchantReturnPolicy';
 import { directTarget } from '../lib/print-cards.mjs';
@@ -295,10 +298,13 @@ const enLine = generalLines[0];
 const LANGUAGE_NAMES = ['English', ...allLanguageEditions.map((l) => l.english)];
 const LANGUAGE_LIST = `${LANGUAGE_NAMES.slice(0, -1).join(', ')} and ${LANGUAGE_NAMES.at(-1)}`;
 const LANGUAGE_REACH = reachPhrase(['en', ...allLanguageEditions.map((l) => l.code)]);
+// Counts and delivery days are read from the live data, never typed (the book pages and checkout use the same sources).
+const COUNTS = faqTokenValues(readerLanguages);
+const US_DAYS = usDeliveryDays();
 const printFaq = [
 	{
 		q: 'Are the different editions different Bibles?',
-		a: `No. Unless otherwise stated, every edition is the complete Father's Heart Bible™ in Divine Voice™ Color — all 66 books, 1,189 chapters, 31,085 verses, nothing abridged, the same translation from the original Hebrew, Aramaic and Greek. What changes is who it was made for: the cover, the opening pages written for that reader, and the passages chosen for where they are. Buy the Teen Bible for a teenager and the Soldier's Bible for a soldier — each one arrives looking and sounding like it was meant for them, and each one carries the whole Bible. Prefer no audience on the cover? The General Audience editions are the same Bible in three cover colors, and in Large Print if you'd like the type set larger.`,
+		a: `No. Unless otherwise stated, every edition is the complete Father's Heart Bible™ in Divine Voice™ Color — all 66 books and 1,189 chapters, nothing abridged, the same translation from the original Hebrew, Aramaic and Greek. What changes is who it was made for: the cover, the opening pages written for that reader, and the passages chosen for where they are. Buy the Teen Bible for a teenager and the Soldier's Bible for a soldier — each one arrives looking and sounding like it was meant for them, and each one carries the whole Bible. Prefer no audience on the cover? The General Audience editions are the same Bible in three cover colors, and in Large Print if you'd like the type set larger.`,
 	},
 	{
 		q: 'Can I return my order?',
@@ -315,11 +321,11 @@ const printFaq = [
 	},
 	{
 		q: 'How is Father’s Heart Bible™ different from other translations?',
-		a: `It is a translation from the original Hebrew, Aramaic, and Greek — not an adaptation of any existing English Bible — made so you can hear God as He truly is: not a distant deity, but your Father. Complete at 66 books, 1,189 chapters and 31,085 verses, governed by 160+ written translation rules. And it is the first Bible in print to show you which words a divine person spoke, and which person spoke them. Read about <a href="${TRANSLATION_URL}" style="${LINK}">our translation approach</a>, or start reading free at <a href="${READ_URL}" style="${LINK}">fathersheartbible.com/read</a>.`,
+		a: `It is a translation from the original Hebrew, Aramaic, and Greek — not an adaptation of any existing English Bible — made so you can hear God as He truly is: not a distant deity, but your Father. Complete at 66 books, 1,189 chapters and 31,087 verses, governed by 160+ written translation rules. And it is the first Bible in print to show you which words a divine person spoke, and which person spoke them. Read about <a href="${TRANSLATION_URL}" style="${LINK}">our translation approach</a>, or start reading free at <a href="${READ_URL}" style="${LINK}">fathersheartbible.com/read</a>.`,
 	},
 	{
 		q: 'How long does shipping take?',
-		a: `Order direct from us today and shipping is free — most orders arrive in 7–10 days, and larger bulk orders in 3–4 weeks. Ordering direct from us includes free shipping. <a ${CONTACT_ATTRS} style="${LINK}">Reach out</a> if you need them by a particular date.`,
+		a: `Order direct from us today and shipping is free — each copy is printed to order. In the United States, paperbacks arrive in about ${US_DAYS.paperback} business days and hardcovers in about ${US_DAYS.hardcover}; larger bulk orders take 3–4 weeks. Other countries see their own delivery estimate at checkout. Ordering direct from us includes free shipping. <a ${CONTACT_ATTRS} style="${LINK}">Reach out</a> if you need them by a particular date.`,
 	},
 	// International answer exists ONLY when more than one country is live (src/data/ship-countries.json);
 	// at US-only it would claim shipping we do not do. Built from the list, never typed.
@@ -337,7 +343,7 @@ const printFaq = [
 	},
 	{
 		q: 'Is there a cheaper version?',
-		a: `The whole Bible is already free. Every word of Father’s Heart Bible™ can be read online at no cost, by anyone, anywhere in the world, in 80 languages — with English, Spanish, Portuguese, French, German, Italian and Korean also free to listen to. Nobody has to buy anything to receive our Father’s voice. As for print: Father’s Heart Bible™ is currently printed on demand on premium white paper, as the industry requires — and with 888 pages to a complete Bible, the cost per copy runs high. More affordable offset-printed editions will be added in the future. Read it all today at <a href="${READ_URL}" style="${LINK}">fathersheartbible.com/read</a>.`,
+		a: `The whole Bible is already free. Every word of Father’s Heart Bible™ can be read online at no cost, by anyone, anywhere in the world, in ${COUNTS.READ_COUNT} languages, and free to listen to in ${COUNTS.AUDIO_COUNT} languages. Nobody has to buy anything to receive our Father’s voice. As for print: Father’s Heart Bible™ is currently printed on demand on premium white paper, as the industry requires — and with 888 pages to a complete Bible, the cost per copy runs high. More affordable offset-printed editions will be added in the future. Read it all today at <a href="${READ_URL}" style="${LINK}">fathersheartbible.com/read</a>.`,
 	},
 	{
 		q: 'What is Divine Voice™ Color?',
@@ -361,12 +367,12 @@ const printFaq = [
 	},
 	{
 		q: 'Which languages can I read it in?',
-		a: `Free, right now: ${LANGUAGE_LIST} — ${LANGUAGE_REACH}. English, French, German, Italian, Korean, Portuguese and Spanish can also be listened to. Each language is published in print as well. We will keep publishing until every person on earth can read Father's Heart Bible in their own language.`,
+		a: `Free, right now: ${LANGUAGE_LIST} — ${LANGUAGE_REACH}. ${COUNTS.AUDIO_COUNT} of these languages can also be listened to free. Each language is published in print as well. We will keep publishing until every person on earth can read Father's Heart Bible in their own language.`,
 		link: { href: CAMPAIGN_URL, label: 'See every language →' },
 	},
 	{
 		q: 'Why are you charging for Father’s Heart Bible™?',
-		a: `We aren't, for the text itself — it is free to read at <a href="${READ_URL}" style="${LINK}">fathersheartbible.com/read</a> and in time will be free on every major digital Bible platform. Print editions are priced only to cover the real costs of printing and distribution.`,
+		a: `We aren't, for the text itself. It is free to read at <a href="${READ_URL}" style="${LINK}">fathersheartbible.com/read</a> in ${COUNTS.READ_COUNT} languages, and editions are already free on YouVersion, with more coming. Print editions are priced only to cover the real costs of printing and distribution.`,
 	},
 	{
 		q: 'Why is Father’s Heart Bible™ thicker than other bibles?',
@@ -577,7 +583,7 @@ const bookPriceLine = (skus: string[]) =>
 			     page — every button, tier and label below is neutral grey so nothing competes with
 			     them or with the covers. -->
 			<VoiceChips />
-			<p class="text-center mb-10" style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; letter-spacing: 0.02em;">{DVC_TAIL2}</p>
+			<p class="text-center mb-10" style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; letter-spacing: 0.02em;" set:html={dvcText(DVC_TAIL2)}></p>
 			<p class="text-center mb-10" style="font-family: var(--font-sans); color: var(--color-ink); font-size: 0.9rem; font-weight: 600; margin-top: -1.5rem;">Spirit Media Publishing is a registered Content Contributor to the Digital Bible Library (DBL).</p>
 			<p class="text-center mb-10" style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.9rem; margin-top: -1.5rem;">You can also see the <a href="https://spiritmediapublishing.com/bookstore/fhb-languages/" style="color: inherit; text-decoration: underline;">language editions<span class="xsite-dest"> <span aria-hidden="true">·</span> spiritmediapublishing.com</span></a> and <a href="https://spiritmediapublishing.com/bookstore/fhb-english/" style="color: inherit; text-decoration: underline;">audience editions<span class="xsite-dest"> <span aria-hidden="true">·</span> spiritmediapublishing.com</span></a> of the Father’s Heart Bible on our publisher’s bookstore.</p>
 
@@ -666,7 +672,7 @@ const bookPriceLine = (skus: string[]) =>
 						The complete Divine Voice™ Color Bible without an audience on the cover. Three colors, two bindings.
 					</p>
 					<p style="font-family: var(--font-sans); color: var(--color-ink); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.02em; margin: 0.9rem 0 0;">{l.tail}</p>
-					<p style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; letter-spacing: 0.02em; margin: 0.35rem 0 0;">{DVC_TAIL2}</p>
+					<p style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; letter-spacing: 0.02em; margin: 0.35rem 0 0;" set:html={dvcText(DVC_TAIL2, { plate: i === 0 })}></p>
 					<VoiceChips class="mt-5 mb-0" />
 				</div>
 
@@ -843,7 +849,7 @@ const bookPriceLine = (skus: string[]) =>
 				<p style="font-family: var(--font-body); color: var(--color-muted); font-size: 1.05rem; line-height: 1.6; margin: 1rem auto 0; max-width: 40rem;">The complete Bible set larger for easier reading. At this size the whole text does not fit one binding, so it comes as three volumes — {lpTotalPages.toLocaleString('en-US')} pages, nothing abridged. Take the set, or the volume you read most.</p>
 				<p style="font-family: var(--font-sans); font-size: 0.9rem; margin: 0.6rem 0 0;"><a href={READ_URL} class="card-link">Read it free online &rarr;</a></p>
 				<p style="font-family: var(--font-sans); color: var(--color-ink); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.02em; margin: 0.9rem 0 0;">{LP_TAIL}</p>
-				<p style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; letter-spacing: 0.02em; margin: 0.35rem 0 0;">{DVC_TAIL2}</p>
+				<p style="font-family: var(--font-sans); color: var(--color-muted); font-size: 0.85rem; letter-spacing: 0.02em; margin: 0.35rem 0 0;" set:html={dvcText(DVC_TAIL2)}></p>
 				<VoiceChips class="mt-5 mb-0" />
 			</div>
 

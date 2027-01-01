@@ -124,14 +124,14 @@ export const GLOBAL_BIBLE_MONTH: GbmRow[] = [
 	{
 		date: '2026-11-19',
 		name: 'Kituba',
-		code: null,
-		status: 'scheduled',
+		code: 'mkw',
+		status: 'readable',
 	},
 	{
 		date: '2026-11-20',
 		name: 'Yaka',
-		code: null,
-		status: 'scheduled',
+		code: 'yaf',
+		status: 'readable',
 	},
 	{
 		date: '2026-11-21',
@@ -142,20 +142,20 @@ export const GLOBAL_BIBLE_MONTH: GbmRow[] = [
 	{
 		date: '2026-11-22',
 		name: 'Kipsigis',
-		code: null,
-		status: 'scheduled',
+		code: 'sgc',
+		status: 'readable',
 	},
 	{
 		date: '2026-11-23',
 		name: 'Inpui Naga',
-		code: null,
-		status: 'scheduled',
+		code: 'nkf',
+		status: 'readable',
 	},
 	{
 		date: '2026-11-24',
 		name: 'Chokri Naga',
-		code: null,
-		status: 'scheduled',
+		code: 'nri',
+		status: 'readable',
 	},
 	{
 		date: '2026-11-25',
@@ -190,7 +190,7 @@ export const GLOBAL_BIBLE_MONTH: GbmRow[] = [
 	{
 		date: '2026-11-30',
 		name: 'Kurdish (Kurmanji)',
-		code: null,
-		status: 'scheduled',
+		code: 'kmr',
+		status: 'readable',
 	},
 ] as GbmRow[];
